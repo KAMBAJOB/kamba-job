@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAMBA JOB - Comunidade Luanda</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f2f2f2;padding-bottom:100px}
+header{background:#6a00ff;color:white;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
+.logo{width:64px;height:64px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 6px}
+.card{background:white;margin:12px;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+button{width:100%;padding:13px;border:none;border-radius:10px;font-weight:bold;margin-top:6px;color:white;background:#6a00ff;cursor:pointer}
+button.green{background:#25D366} button.orange{background:#ff6600} button.grey{background:#999}
+.badge{background:#25D366;color:white;padding:3px 8px;border-radius:20px;font-size:11px}
+.badgeGold{background:#FFB800;color:#000;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.status{padding:8px;border-radius:8px;text-align:center;font-weight:bold;margin-top:8px}
+.pendente{background:#fff3cd;color:#856404} .pago{background:#d4edda;color:#155724} .concluido{background:#d1ecf1;color:#0c5460}
+.garantia{background:#e8f5e9;border:1px solid #25D366;border-radius:10px;padding:10px;margin-top:8px;font-size:13px}
+.lock{background:#fff3cd;border:1px dashed #ff6600;border-radius:10px;padding:10px;margin-top:8px;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd;z-index:10}
+nav div{text-align:center;font-size:11px;cursor:pointer}
+nav div.active{color:#6a00ff;font-weight:bold}
+.hidden{display:none}
+.avatar{width:42px;height:42px;border-radius:50%;background:#ff6600;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.flex{display:flex;gap:10px;align-items:center}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🤝</div>
+<h1>KAMBA JOB</h1>
+<p>🛡️ Garantia Kamba Job | 🔒 Número Protegido | 📍 Sempre Perto | ⭐ Pontos = Dinheiro</p>
+<p>36 Localidades de Luanda | Multicaixa Express: 925 879 688</p>
+</header>
+
+<div id="aba-inicio">
+  <div class="card">
+    <b>🔥 1. PEDIR TÉCNICO VERIFICADO NO TEU BAIRRO</b>
+    <select id="bairroCliente"></select>
+    <input id="condCliente" placeholder="Centralidade / Condomínio / Referência ex: Kilamba Bloco K10, Talatona, Futungo">
+    <select id="servicoCliente" onchange="atualizarPreco()"></select>
+    <p id="detalhePreco"></p>
+    <button onclick="pedirProximo()">🔍 ACHAR TÉCNICO MAIS PRÓXIMO</button>
+    <p id="resultadoBusca" style="margin-top:10px;font-weight:bold;color:#6a00ff"></p>
+    <button class="green" onclick="criarPedido()">✅ CRIAR PEDIDO E PAGAR SEGURO</button>
+    <div class="garantia">
+      <b>🛡️ GARANTIA KAMBA JOB:</b><br>
+      Se o trabalho ficar mal feito, nós mandamos outro técnico corrigir OU devolvemos o teu dinheiro. Cobertura até 50.000 Kz se algo partir na tua casa.<br>
+      <b>⚠️ Esta garantia SÓ vale para trabalhos feitos DENTRO do app.</b>
+    </div>
+  </div>
+  <div class="card">
+    <b>🏆 PONTOS KAMBA</b><br>
+    Cliente: 10 pts por trabalho. 50 pts = 50% desconto na taxa.<br>
+    Técnico: 10 pts por trabalho. 100 pts = Selo <b>KAMBA OURO</b> e aparece PRIMEIRO no teu bairro.
+    <p id="meusPontos" style="margin-top:8px;font-weight:bold"></p>
+  </div>
+  <div class="card">
+    <b>📍 LOCALIDADES COBERTAS</b><br>
+    <small>Luanda, Ingombota, Maianga, Samba, Sambizanga, Rangel, Hoji Ya Henda, Cazenga, Kima Kieza, Tala Hadi, Kalawenda, 11 de Novembro, Cacuaco, Kikolo, Mulenvos, Viana, Calumbo, Zango, Estalagem, Kikuxi, Baía, Quenguela, Belas, Talatona, Benfica, Futungo de Belas, Lar do Patriota, Camama, Cidade Universitária, Vila Flôr, Mussulo, Barra do Cuanza, Ramiros, Vila Verde, Cabolombo, Morro dos Veados, Kilamba</small>
+  </div>
+  <div id="meusPedidos"></div>
+</div>
+
+<div id="aba-tecnico" class="hidden">
+  <div class="card">
+    <b>🧑‍🔧 CADASTRO TÉCNICO - Kamba Verificado</b>
+    <input id="t-nome" placeholder="Nome Completo">
+    <input id="t-tel" placeholder="WhatsApp ex: 925879688">
+    <select id="t-bairro"></select>
+    <input id="t-cond" placeholder="Centralidade / Condomínio onde vives">
+    <select id="t-skill"></select>
+    <input id="t-bi" placeholder="Nº do BI - Só para segurança, não é publicado">
+    <input id="t-garante" placeholder="Quem garante por ti? 1 pessoa do teu bairro">
+    <button class="green" onclick="cadastrarTecnico()">Cadastrar como Técnico Verificado</button>
+    <p id="resTecnico"></p>
+  </div>
+  <div id="listaTecnicos"></div>
+</div>
+
+<div id="aba-cliente" class="hidden">
+  <div class="card">
+    <b>👤 CADASTRO CLIENTE - 20 Segundos</b>
+    <input id="c-nome" placeholder="Teu nome">
+    <input id="c-tel" placeholder="Teu WhatsApp">
+    <select id="c-bairro"></select>
+    <input id="c-cond" placeholder="Centralidade / Condomínio / Referência">
+    <button onclick="cadastrarCliente()">Criar Conta de Cliente</button>
+    <p id="resCliente"></p>
+  </div>
+</div>
+
+<div id="aba-pagamento" class="hidden">
+  <div class="card">
+    <b>💳 PAGAMENTO - MULTICAIXA EXPRESS</b>
+    <p id="resumoPedido"></p>
+    <p>1. Abre Multicaixa Express<br>2. Transferência para <b>925 879 688 - KAMBA JOB</b><br>3. Usa a referência<br>4. Clica "Já Paguei"</p>
+    <p id="referencia" style="background:#f2f2f2;padding:10px;border-radius:8px;text-align:center;font-weight:bold"></p>
+    <button class="green" onclick="confirmarPagamento()">✅ JÁ PAGUEI NO MULTICAIXA EXPRESS</button>
+    <button class="orange" onclick="pagarCash()">💵 VOU PAGAR EM DINHEIRO NO FIM</button>
+    <div class="lock" id="numeroEscondido">🔒 NÚMERO DO TÉCNICO ESCONDIDO<br><small>Aparece depois do pagamento.</small></div>
+  </div>
+  <div class="card">
+    <b>🧑‍🔧 PAINEL DO TÉCNICO</b>
+    <p id="painelTecnico"></p>
+    <button class="green" onclick="tecnicoChegou()">📍 Cheguei no Local</button>
+    <button onclick="tecnicoTerminou()">🔧 Terminei o Trabalho</button>
+    <div id="confirmacaoCliente"></div>
+  </div>
+</div>
+
+<div id="aba-comunidade" class="hidden">
+  <div class="card">
+    <b>💬 Comunidade Kamba Job</b>
+    <input id="nomePost" placeholder="Teu nome">
+    <textarea id="textoPost" placeholder="Preciso de... ou Sou técnico e estou livre em..."></textarea>
+    <button onclick="publicar()">Publicar</button>
+  </div>
+  <div id="feed"></div>
+</div>
+
+<nav>
+  <div id="nav-inicio" class="active" onclick="mostrar('inicio')">🏠<br>Pedir</div>
+  <div id="nav-tecnico" onclick="mostrar('tecnico')">🧑‍🔧<br>Sou Técnico</div>
+  <div id="nav-cliente" onclick="mostrar('cliente')">👤<br>Sou Cliente</div>
+  <div id="nav-pagamento" onclick="mostrar('pagamento')">💳<br>Pagar</div>
+  <div id="nav-comunidade" onclick="mostrar('comunidade')">💬<br>Comunidade</div>
+</nav>
+
+<script>
+let MEU_NUMERO="244925879688";
+let pedidoAtual=null;
+let pedidos=JSON.parse(localStorage.getItem('kamba_pedidos')||'[]');
+let tecnicos=JSON.parse(localStorage.getItem('kamba_tecnicos')||'[]');
+let pontosCliente=parseInt(localStorage.getItem('kamba_pontos_cliente')||'0');
+let pontosTecnico=parseInt(localStorage.getItem('kamba_pontos_tecnico')||'0');
+
+// LISTA COMPLETA DE LOCALIDADES - LUANDA
+let LOCALIDADES = ["Luanda","Ingombota","Maianga","Samba","Sambizanga","Rangel","Hoji Ya Henda","Cazenga","Kima Kieza","Tala Hadi","Kalawenda","11 de Novembro","Cacuaco","Kikolo","Mulenvos","Viana","Calumbo","Zango","Estalagem","Kikuxi","Baía","Quenguela","Belas","Talatona","Benfica","Futungo de Belas","Lar do Patriota","Camama","Cidade Universitária","Vila Flôr","Mussulo","Barra do Cuanza","Ramiros","Vila Verde","Cabolombo","Morro dos Veados","Kilamba"];
+
+// BAIRROS VIZINHOS - Para achar técnico perto sem gastar táxi
+let vizinhos={
+ "Luanda":["Luanda","Ingombota","Maianga","Samba"],
+ "Ingombota":["Ingombota","Luanda","Maianga","Sambizanga"],
+ "Maianga":["Maianga","Luanda","Samba","Rangel"],
+ "Samba":["Samba","Maianga","Luanda","Camama"],
+ "Sambizanga":["Sambizanga","Rangel","Ingombota","Cazenga"],
+ "Rangel":["Rangel","Sambizanga","Maianga","Cazenga"],
+ "Hoji Ya Henda":["Hoji Ya Henda","Cazenga","Rangel"],
+ "Cazenga":["Cazenga","Hoji Ya Henda","Kima Kieza","Tala Hadi"],
+ "Kima Kieza":["Kima Kieza","Cazenga","Tala Hadi"],
+ "Tala Hadi":["Tala Hadi","Cazenga","Kima Kieza","Kalawenda"],
+ "Kalawenda":["Kalawenda","Cazenga","Tala Hadi"],
+ "11 de Novembro":["11 de Novembro","Cacuaco","Kikolo"],
+ "Cacuaco":["Cacuaco","Kikolo","Mulenvos","11 de Novembro"],
+ "Kikolo":["Kikolo","Cacuaco","Mulenvos"],
+ "Mulenvos":["Mulenvos","Cacuaco","Viana"],
+ "Viana":["Viana","Zango","Calumbo","Estalagem","Mulenvos"],
+ "Calumbo":["Calumbo","Viana","Zango"],
+ "Zango":["Zango","Viana","Calumbo","Estalagem"],
+ "Estalagem":["Estalagem","Viana","Zango","Kikuxi"],
+ "Kikuxi":["Kikuxi","Viana","Estalagem"],
+ "Baía":["Baía","Viana","Quenguela"],
+ "Quenguela":["Quenguela","Baía","Viana"],
+ "Belas":["Belas","Talatona","Benfica","Ramiros"],
+ "Talatona":["Talatona","Belas","Benfica","Camama","Kilamba"],
+ "Benfica":["Benfica","Talatona","Futungo de Belas","Belas"],
+ "Futungo de Belas":["Futungo de Belas","Benfica","Talatona","Lar do Patriota"],
+ "Lar do Patriota":["Lar do Patriota","Futungo de Belas","Talatona","Camama"],
+ "Camama":["Camama","Talatona","Kilamba","Cidade Universitária","Samba"],
+ "Cidade Universitária":["Cidade Universitária","Camama","Talatona"],
+ "Vila Flôr":["Vila Flôr","Camama","Kilamba"],
+ "Mussulo":["Mussulo","Barra do Cuanza"],
+ "Barra do Cuanza":["Barra do Cuanza","Mussulo","Ramiros"],
+ "Ramiros":["Ramiros","Belas","Barra do Cuanza","Vila Verde"],
+ "Vila Verde":["Vila Verde","Ramiros","Cabolombo"],
+ "Cabolombo":["Cabolombo","Vila Verde","Ramiros","Morro dos Veados"],
+ "Morro dos Veados":["Morro dos Veados","Cabolombo","Vila Verde"],
+ "Kilamba":["Kilamba","Camama","Talatona","Vila Flôr"]
+};
+
+let SERVICOS_KAMBA=[
+ {cat:"1. Canalização e Hidráulica", preco:12000},
+ {cat:"2. Eletricidade Residencial e Predial", preco:15000},
+ {cat:"3. Serralharia e Soldadura", preco:18000},
+ {cat:"4. Refrigeração e Ar Condicionado (AVAC)", preco:20000},
+ {cat:"5. Reparação de Eletrodomésticos", preco:12000},
+ {cat:"6. Segurança Eletrónica", preco:25000},
+ {cat:"7. Telecomunicações e TV", preco:10000},
+ {cat:"8. Construção Civil e Acabamentos", preco:20000},
+ {cat:"9. Jardinagem e Paisagismo", preco:10000},
+ {cat:"10. Limpeza Pós-Obra e Higienização", preco:15000},
+ {cat:"11. Controlo de Pragas", preco:15000},
+ {cat:"12. Manutenção de Piscinas", preco:20000},
+ {cat:"13. Designer Yoloveart", preco:15000},
+ {cat:"14. Manicure e Beleza", preco:8000},
+];
+function preencherSelects(){
+  let locHtml=""; LOCALIDADES.forEach(l=>{ locHtml+=`<option>${l}</option>`; });
+  document.getElementById('bairroCliente').innerHTML=locHtml;
+  document.getElementById('t-bairro').innerHTML=locHtml;
+  document.getElementById('c-bairro').innerHTML=locHtml;
+  let html=""; SERVICOS_KAMBA.forEach(s=>{ html+=`<option value="${s.cat}|${s.preco}">${s.cat} - ${s.preco} Kz</option>`; });
+  document.getElementById('servicoCliente').innerHTML=html;
+  let html2=""; SERVICOS_KAMBA.forEach(s=>{ html2+=`<option>${s.cat}</option>`; });
+  document.getElementById('t-skill').innerHTML=html2;
+}
+preencherSelects();
+if(tecnicos.length===0){
+  tecnicos=[
+    {nome:"João - Eletricista", bairro:"Camama", cond:"Camama Centro", skill:"2. Eletricidade Residencial e Predial", nota:5.0, trabalhos:42, pontos:120, verificado:true},
+    {nome:"Carlos - AVAC", bairro:"Kilamba", cond:"Kilamba K10", skill:"4. Refrigeração e Ar Condicionado (AVAC)", nota:4.9, trabalhos:31, pontos:80, verificado:true},
+    {nome:"Ana - Manicure", bairro:"Viana", cond:"Viana Vila", skill:"14. Manicure e Beleza", nota:4.9, trabalhos:68, pontos:150, verificado:true},
+    {nome:"Mendes - Canalização", bairro:"Talatona", cond:"Talatona", skill:"1. Canalização e Hidráulica", nota:5.0, trabalhos:55, pontos:110, verificado:true},
+    {nome:"Paulo Ganga - Designer", bairro:"Camama", cond:"Yoloveart", skill:"13. Designer Yoloveart", nota:5.0, trabalhos:120, pontos:200, verificado:true},
+    {nome:"Domingos - Serralharia", bairro:"Cazenga", cond:"Cazenga", skill:"3. Serralharia e Soldadura", nota:4.8, trabalhos:25, pontos:60, verificado:true},
+    {nome:"Luisa - Limpeza Pós-Obra", bairro:"Samba", cond:"Samba", skill:"10. Limpeza Pós-Obra e Higienização", nota:5.0, trabalhos:38, pontos:90, verificado:true}
+  ];
+  localStorage.setItem('kamba_tecnicos', JSON.stringify(tecnicos));
+}
+function atualizarPreco(){
+  let v=document.getElementById('servicoCliente').value.split('|');
+  let preco=parseInt(v[1]);
+  document.getElementById('detalhePreco').innerHTML=`Total: <b>${preco} Kz</b> | Técnico: ${preco-2000} Kz | Taxa Kamba Job: 2.000 Kz<br><small>Preço fixo. Sem táxi extra porque é do teu bairro.</small>`;
+}
+atualizarPreco();
+function atualizarPontos(){
+  let seloT = pontosTecnico>=100 ? "🏆 KAMBA OURO" : "Kamba Normal";
+  document.getElementById('meusPontos').innerText=`Teus pontos: Cliente ${pontosCliente} pts | Técnico ${pontosTecnico} pts - ${seloT}`;
+}
+atualizarPontos();
+function pedirProximo(){
+  let bairro=document.getElementById('bairroCliente').value;
+  let skill=document.getElementById('servicoCliente').value.split('|')[0];
+  let achado=tecnicos.find(t=>t.bairro===bairro && t.skill===skill);
+  if(achado){ document.getElementById('resultadoBusca').innerText=`✅ NO TEU BAIRRO: ${achado.nome} - ${achado.bairro} - ⭐ ${achado.nota} - ${achado.trabalhos} trabalhos - Chega em 15 min!`; return; }
+  for(let b of (vizinhos[bairro]||[])){ let v=tecnicos.find(t=>t.bairro===b && t.skill===skill); if(v){ document.getElementById('resultadoBusca').innerText=`⚠️ Não há em ${bairro}, mas temos ao lado: ${v.nome} - ${v.bairro} - Chega em 30 min.`; return; } }
+  document.getElementById('resultadoBusca').innerText=`Ainda não temos ${skill} perto de ${bairro}. Vamos arranjar um para ti hoje.`;
+}
+function criarPedido(){
+  let bairro=document.getElementById('bairroCliente').value;
+  let cond=document.getElementById('condCliente').value;
+  let v=document.getElementById('servicoCliente').value.split('|');
+  let servico=v[0]; let preco=parseInt(v[1]);
+  let ref="KAMBA"+Math.floor(Math.random()*9000+1000);
+  pedidoAtual={servico,bairro,cond,preco,taxa:2000,tecnicoRecebe:preco-2000,ref,estado:"PENDENTE_PAGAMENTO"};
+  pedidos.push(pedidoAtual); localStorage.setItem('kamba_pedidos', JSON.stringify(pedidos));
+  document.getElementById('resumoPedido').innerHTML=`<b>${servico} em ${bairro} - ${cond}</b><br>Total: ${preco} Kz`;
+  document.getElementById('referencia').innerText="Ref: "+ref+" | Valor: "+preco+" Kz | Para: 925 879 688";
+  document.getElementById('numeroEscondido').innerHTML="🔒 NÚMERO DO TÉCNICO ESCONDIDO<br><small>Paga primeiro para ver o número.</small>";
+  mostrar('pagamento'); renderPedidos(); renderTecnicos();
+  alert("Pedido criado! Paga para desbloquear o número do técnico.");
+}
+function cadastrarTecnico(){
+  let nome=document.getElementById('t-nome').value;
+  let bairro=document.getElementById('t-bairro').value;
+  let cond=document.getElementById('t-cond').value;
+  let skill=document.getElementById('t-skill').value;
+  let bi=document.getElementById('t-bi').value;
+  let garante=document.getElementById('t-garante').value;
+  if(!nome||!bi||!garante) return alert("Falta nome, BI e quem garante. Obrigatório.");
+  tecnicos.push({nome,bairro,cond,skill,nota:5.0,trabalhos:0,pontos:0,verificado:true});
+  localStorage.setItem('kamba_tecnicos', JSON.stringify(tecnicos));
+  document.getElementById('resTecnico').innerText=`✅ Parabéns ${nome}! Kamba Verificado em ${bairro}. Categoria: ${skill}`;
+  let msg=`Olá Kamba Job! Sou técnico. Nome: ${nome}, Bairro: ${bairro}, Categoria: ${skill}, BI: ${bi}, Garante: ${garante}`;
+  window.open("https://wa.me/"+MEU_NUMERO+"?text="+encodeURIComponent(msg));
+  renderTecnicos();
+}
+function cadastrarCliente(){
+  let nome=document.getElementById('c-nome').value;
+  let bairro=document.getElementById('c-bairro').value;
+  let cond=document.getElementById('c-cond').value;
+  if(!nome) return alert("Mete o teu nome");
+  localStorage.setItem('kamba_cliente', JSON.stringify({nome,bairro,cond}));
+  document.getElementById('resCliente').innerText=`✅ Bem-vindo ${nome}! Conta criada. Bairro: ${bairro} - ${cond}`;
+}
+function confirmarPagamento(){
+  if(!pedidoAtual) return alert("Cria um pedido primeiro");
+  pedidoAtual.estado="PAGO_BLOQUEADO"; localStorage.setItem('kamba_pedidos', JSON.stringify(pedidos)); renderPedidos();
+  document.getElementById('numeroEscondido').innerHTML="✅ PAGAMENTO CONFIRMADO!<br><b>Número do técnico: 925 879 688</b><br>Podes ligar agora. Garantia ativa até 50.000 Kz.";
+  let msg=`NOVO PAGAMENTO: ${pedidoAtual.servico} em ${pedidoAtual.bairro} - ${pedidoAtual.preco} Kz - Ref: ${pedidoAtual.ref}`;
+  window.open("https://wa.me/"+MEU_NUMERO+"?text="+encodeURIComponent(msg));
+  alert("Pagamento confirmado! Número desbloqueado. Garantia ativa.");
+}
+function pagarCash(){
+  if(!pedidoAtual) return alert("Cria um pedido primeiro");
+  pedidoAtual.estado="CASH_NO_FIM"; localStorage.setItem('kamba_pedidos', JSON.stringify(pedidos)); renderPedidos();
+  document.getElementById('numeroEscondido').innerHTML="💵 Pagamento em dinheiro no fim.<br>Número do técnico: 925 879 688 - Mas sem garantia total. Recomendamos Multicaixa Express.";
+  alert("Ok, pagas em dinheiro no fim.");
+}
+function tecnicoChegou(){ if(!pedidoAtual) return; pedidoAtual.estado="TECNICO_NO_LOCAL"; localStorage.setItem('kamba_pedidos', JSON.stringify(pedidos)); renderPedidos(); alert("Técnico no local."); }
+function tecnicoTerminou(){
+  if(!pedidoAtual) return; pedidoAtual.estado="AGUARDAR_CONFIRMACAO"; localStorage.setItem('kamba_pedidos', JSON.stringify(pedidos)); renderPedidos();
+  document.getElementById('confirmacaoCliente').innerHTML=`<button class="green" onclick="clienteConfirmou()">✅ TRABALHO FEITO - LIBERTAR DINHEIRO + DAR PONTOS</button><button class="grey" onclick="alert('Reclamação enviada. Garantia Kamba Job ativada. Vamos resolver antes de libertar.')">⚠️ RECLAMAR - Ativar Garantia</button>`;
+}
+function clienteConfirmou(){
+  if(!pedidoAtual) return; pedidoAtual.estado="CONCLUIDO_PAGO";
+  pontosCliente+=10; pontosTecnico+=10;
+  localStorage.setItem('kamba_pontos_cliente', pontosCliente);
+  localStorage.setItem('kamba_pontos_tecnico', pontosTecnico);
+  localStorage.setItem('kamba_pedidos', JSON.stringify(pedidos));
+  renderPedidos(); atualizarPontos();
+  let msgPontos="";
+  if(pontosCliente>=50) msgPontos=" | 🎉 Cliente: Tens 50 pontos! Próximo trabalho com 50% desconto na taxa!";
+  if(pontosTecnico>=100) msgPontos+=" | 🏆 Técnico: Tornaste-te KAMBA OURO!";
+  alert(`✅ LIBERTADO! Técnico recebeu ${pedidoAtual.tecnicoRecebe} Kz. Kamba Job recebeu ${pedidoAtual.taxa} Kz. +10 pontos para cada um.${msgPontos}`);
+}
+function renderPedidos(){
+  let html="<div class='card'><b>📋 MEUS PEDIDOS</b></div>";
+  pedidos.slice().reverse().forEach(p=>{
+    let cor=p.estado.includes("CONCLUIDO")?"concluido":p.estado.includes("PAGO")?"pago":"pendente";
+    html+=`<div class="card"><b>${p.servico} - ${p.bairro}</b><br>Total: ${p.preco} Kz | Técnico: ${p.tecnicoRecebe} Kz | Taxa: ${p.taxa} Kz<br>Ref: ${p.ref}<div class="status ${cor}">${p.estado}</div></div>`;
+  });
+  document.getElementById('meusPedidos').innerHTML=html;
+  document.getElementById('painelTecnico').innerHTML=pedidoAtual?`Pedido: <b>${pedidoAtual.servico} em ${pedidoAtual.bairro}</b><br>Tu vais receber: <b>${pedidoAtual.tecnicoRecebe} Kz</b><br>Estado: ${pedidoAtual.estado}`:"Sem pedido ativo.";
+}
+function renderTecnicos(){
+  let html="<div class='card'><b>🏆 Kambas Verificados - Ordenados por Pontos</b></div>";
+  let ordenados=[...tecnicos].sort((a,b)=>b.pontos-a.pontos);
+  ordenados.forEach(t=>{
+    let selo = t.pontos>=100 ? `<span class="badgeGold">🏆 KAMBA OURO</span>` : `<span class="badge">✅ Verificado</span>`;
+    html+=`<div class="card"><div class="flex"><div class="avatar">${t.nome[0]}</div><div><b>${t.nome}</b> ${selo}<br><small>${t.skill}<br>${t.bairro} - ${t.cond||''} | ⭐ ${t.nota} | ${t.trabalhos} trabalhos | ${t.pontos} pts</small></div></div></div>`;
+  });
+  document.getElementById('listaTecnicos').innerHTML=html;
+}
+function mostrar(aba){
+  ['inicio','tecnico','cliente','pagamento','comunidade'].forEach(a=>{ document.getElementById('aba-'+a).classList.add('hidden'); document.getElementById('nav-'+a).classList.remove('active'); });
+  document.getElementById('aba-'+aba).classList.remove('hidden'); document.getElementById('nav-'+aba).classList.add('active');
+}
+let posts=JSON.parse(localStorage.getItem('kamba_posts')||'[]');
+if(posts.length===0){ posts=[{nome:"Paulo Ganga - Yoloveart", texto:"Bem-vindos! Aqui só entra técnico verificado com BI, do teu bairro, com garantia. Fora do app não há garantia!", likes:45}]; }
+function renderFeed(){ let h=""; posts.slice().reverse().forEach(p=>{ h+=`<div class="card"><b>${p.nome}</b><p>${p.texto}</p><span>❤️ ${p.likes}</span></div>`; }); document.getElementById('feed').innerHTML=h; }
+function publicar(){ let n=document.getElementById('nomePost').value||"Kamba Anónimo"; let t=document.getElementById('textoPost').value; if(!t) return alert("Escreve alguma coisa"); posts.push({nome:n,texto:t,likes:0}); localStorage.setItem('kamba_posts', JSON.stringify(posts)); document.getElementById('textoPost').value=""; renderFeed(); }
+renderPedidos(); renderTecnicos(); renderFeed();
+</script>
+</body>
+</html>
