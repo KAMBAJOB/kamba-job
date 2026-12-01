@@ -383,5 +383,28 @@ function publicar(){
 }
 renderPedidos();renderTecnicos();renderFeed();
 </script>
+  <script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAnalytics } from "https://gstatic.com";
+  import { getFirestore, collection, addDoc, getDocs, onSnapshot, query, orderBy } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA2q2i7vz0XFKI8T3soQJJ8HIC5LXI_4r4",
+    authDomain: "://firebaseapp.com",
+    projectId: "kambajob-dae41",
+    storageBucket: "kambajob-dae41.firebasestorage.app",
+    messagingSenderId: "1032446369583",
+    appId: "1:1032446369583:web:8c8e5d1ad9b8bfe04c0bda",
+    measurementId: "G-20HHSWMJX8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const db = getFirestore(app);
+
+  window.db = db;
+  window.fb = { collection, addDoc, getDocs, onSnapshot, query, orderBy };
+</script>
+
 </body>
 </html>
