@@ -267,6 +267,15 @@ function pedirProximo(){
   out.innerText=`Ainda não temos ${skill} perto de ${bairro}. Vamos arranjar um para ti hoje.`;
 }
 
+function salvarNaNuvem(colecao, dados) {
+  if (window.db && window.fb) {
+    window.fb.addDoc(window.fb.collection(window.db, colecao), {
+      ...dados,
+      criadoEm: Date.now()
+    }).catch(err => console.error("Erro Firebase:", err));
+  }
+}
+
 function criarPedido(){
   const bairro=$('bairroCliente').value;
   const cond=$('condCliente').value;
@@ -279,6 +288,7 @@ function criarPedido(){
   const ref="KAMBA"+Math.floor(Math.random()*9000+1000);
   pedidoAtual={servico,desc,bairro,cond,preco,taxa,tecnicoRecebe:preco-taxa,ref,estado:"PENDENTE_PAGAMENTO"};
   pedidos.push(pedidoAtual);sv('kamba_pedidos',pedidos);
+  salvarNaNuvem('pedidos', pedidoAtual);
   $('resumoPedido').innerHTML=`<b>${esc(servico)} em ${esc(bairro)} - ${esc(cond)}</b><br>${esc(desc)}<br>Valor combinado: ${kz(preco)}`;
   $('referencia').innerText="Ref: "+ref+" | Valor: "+kz(preco)+" | Para: 925 879 688";
   $('numeroEscondido').innerHTML="🔒 NÚMERO DO TÉCNICO ESCONDIDO<br><small>Paga primeiro para ver o número.</small>";
@@ -290,8 +300,10 @@ function criarPedido(){
 function cadastrarTecnico(){
   const nome=$('t-nome').value.trim(),bairro=$('t-bairro').value,cond=$('t-cond').value,skill=$('t-skill').value,bi=$('t-bi').value.trim(),garante=$('t-garante').value.trim();
   if(!nome||!bi||!garante)return alert("Falta nome, BI e quem garante. Obrigatório.");
-  tecnicos.push({nome,bairro,cond,skill,nota:5.0,trabalhos:0,pontos:0,verificado:true});
+  const novoTec={nome,bairro,cond,skill,bi,garante,nota:5.0,trabalhos:0,pontos:0,verificado:true};
+  tecnicos.push(novoTec);
   sv('kamba_tecnicos',tecnicos);
+  salvarNaNuvem('tecnicos', novoTec);
   $('resTecnico').innerText=`✅ Parabéns ${nome}! Kamba Verificado em ${bairro}. Categoria: ${skill}`;
   const msg=`Olá Kamba Job! Sou técnico. Nome: ${nome}, Bairro: ${bairro}, Categoria: ${skill}, BI: ${bi}, Garante: ${garante}`;
   window.open("https://wa.me/"+MEU_NUMERO+"?text="+encodeURIComponent(msg));
@@ -301,13 +313,16 @@ function cadastrarTecnico(){
 function cadastrarCliente(){
   const nome=$('c-nome').value.trim(),bairro=$('c-bairro').value,cond=$('c-cond').value;
   if(!nome)return alert("Mete o teu nome");
-  sv('kamba_cliente',{nome,bairro,cond});
+  const novoCli={nome,bairro,cond};
+  sv('kamba_cliente',novoCli);
+  salvarNaNuvem('clientes', novoCli);
   $('resCliente').innerText=`✅ Bem-vindo ${nome}! Conta criada. Bairro: ${bairro} - ${cond}`;
 }
 
 function confirmarPagamento(){
   if(!pedidoAtual)return alert("Cria um pedido primeiro");
   pedidoAtual.estado="PAGO_BLOQUEADO";sv('kamba_pedidos',pedidos);renderPedidos();
+  salvarNaNuvem('pagamentos', {ref: pedidoAtual.ref, valor: pedidoAtual.preco, servico: pedidoAtual.servico, bairro: pedidoAtual.bairro, tipo: "MULTICAIXA_EXPRESS"});
   $('numeroEscondido').innerHTML="✅ PAGAMENTO CONFIRMADO!<br><b>Número do técnico: 925 879 688</b><br>Podes ligar agora. Garantia ativa até 50.000 Kz.";
   const msg=`NOVO PAGAMENTO: ${pedidoAtual.servico} em ${pedidoAtual.bairro} - ${pedidoAtual.preco} Kz - Ref: ${pedidoAtual.ref}`;
   window.open("https://wa.me/"+MEU_NUMERO+"?text="+encodeURIComponent(msg));
@@ -370,15 +385,61 @@ function mostrar(aba){
 let posts=ls('kamba_posts',[]);
 if(posts.length===0){posts=[{nome:"Paulo Ganga - Yoloveart",texto:"Bem-vindos! Aqui só entra técnico verificado com BI, do teu bairro, com garantia. Fora do app não há garantia!",likes:45}]}
 function renderFeed(){
-  $('feed').innerHTML=posts.slice().reverse().map(p=>`<div class="card"><b>${esc(p.nome)}</b><p>${esc(p.texto)}</p><span>❤️ ${p.likes}</span></div>`).join("");
+  $('feed').innerHTML=posts.slice().reverse().map(p=>`<div class="card"><b>${esc(p.nome)}</b><p>${esc(p.texto)}</p><span>❤️ ${p.likes||0}</span></div>`).join('');
 }
 function publicar(){
   const n=$('nomePost').value.trim()||"Kamba Anónimo",t=$('textoPost').value.trim();
   if(!t)return alert("Escreve alguma coisa");
-  posts.push({nome:n,texto:t,likes:0});sv('kamba_posts',posts);
+  const novoPost={nome:n,texto:t,likes:0};
+  posts.push(novoPost);sv('kamba_posts',posts);
+  salvarNaNuvem('comunidade', novoPost);
   $('textoPost').value="";renderFeed();
 }
 renderPedidos();renderTecnicos();renderFeed();
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAnalytics } from "https://gstatic.com";
+  import { getFirestore, collection, addDoc, getDocs, onSnapshot, query, orderBy } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA2q2i7vz0XFKI8T3soQJJ8HIC5LXI_4r4",
+    authDomain: "://firebaseapp.com",
+    projectId: "kambajob-dae41",
+    storageBucket: "kambajob-dae41.firebasestorage.app",
+    messagingSenderId: "1032446369583",
+    appId: "1:1032446369583:web:8c8e5d1ad9b8bfe04c0bda",
+    measurementId: "G-20HHSWMJX8"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const db = getFirestore(app);
+
+  window.db = db;
+  window.fb = { collection, addDoc, getDocs, onSnapshot, query, orderBy };
+
+  // Carrega técnicos e posts da nuvem em tempo real para todos os utilizadores
+  onSnapshot(query(collection(db, "tecnicos"), orderBy("criadoEm", "asc")), (snap) => {
+    snap.forEach(doc => {
+      const d = doc.data();
+      if (!tecnicos.some(t => t.nome === d.nome && t.bairro === d.bairro)) {
+        tecnicos.push(d);
+      }
+    });
+    renderTecnicos();
+  });
+
+  onSnapshot(query(collection(db, "comunidade"), orderBy("criadoEm", "asc")), (snap) => {
+    snap.forEach(doc => {
+      const d = doc.data();
+      if (!posts.some(p => p.texto === d.texto && p.nome === d.nome)) {
+        posts.push(d);
+      }
+    });
+    renderFeed();
+  });
 </script>
 </body>
 </html>
