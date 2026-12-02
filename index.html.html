@@ -469,7 +469,180 @@ renderPedidos();renderTecnicos();renderFeed();
       `;
     }).join("");
   });
-</script>
+</script><!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KAMBA JOB - Comunidade de Serviços e Negócios em Angola</title>
+<style>
+  :root {
+    --primary: #111827;
+    --accent: #f59e0b;
+    --green: #16a34a;
+    --orange: #ea580c;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --text: #1f2937;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  header { background: linear-gradient(135deg, #111827, #1f2937); color: #fff; padding: 18px 15px; text-align: center; border-bottom: 4px solid var(--accent); }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: 1px; color: var(--accent); }
+  header p { margin: 5px 0 0; font-size: 12px; opacity: 0.9; }
+  .badge-angola { display: inline-block; background: #dc2626; color: #fff; font-size: 10px; font-weight: bold; padding: 2px 8px; border-radius: 12px; margin-bottom: 6px; }
+  .card { background: var(--card); margin: 12px; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card b.titulo { display: block; font-size: 15px; margin-bottom: 10px; color: var(--primary); border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+  input, select, textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; }
+  button { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; }
+  button.green { background: var(--green); }
+  button.orange { background: var(--orange); }
+  button.gold { background: var(--accent); color: #111; }
+  button.grey { background: #6b7280; }
+  .garantia { background: #ecfdf5; border-left: 4px solid var(--green); padding: 10px; margin-top: 12px; font-size: 12px; border-radius: 6px; color: #065f46; }
+  .lock { background: #fef3c7; border: 1px dashed #d97706; padding: 12px; text-align: center; border-radius: 8px; margin-top: 10px; font-weight: bold; color: #92400e; }
+  .hidden { display: none; }
+  .tag { display: inline-block; background: #e5e7eb; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; margin-right: 4px; margin-top: 4px; }
+  .tag.ouro { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+  .tag.empresa { background: #dbeafe; color: #1e40af; }
+  .post-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; margin-top: 8px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; display: flex; justify-content: space-around; padding: 8px 2px; border-top: 2px solid var(--accent); z-index: 999; }
+  nav div { color: #9ca3af; text-align: center; font-size: 11px; cursor: pointer; flex: 1; }
+  nav div.active { color: var(--accent); font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge-angola">🇦🇴 COBERTURA NACIONAL - TODAS AS PROVÍNCIAS</span>
+  <h1>KAMBA JOB</h1>
+  <p>🛡️ Garantia Kamba | 🔒 Número Protegido | 🏢 Empresas & Técnicos | ⭐ Pontos</p>
+  <p>Multicaixa Express Oficial: <b>925 879 688</b></p>
+</header>
+
+<div id="aba-inicio">
+  <div class="card">
+    <b class="titulo">🔥 1. PEDIR TÉCNICO OU EMPRESA VERIFICADA</b>
+    <label><small>Província:</small></label>
+    <select id="provCliente" onchange="atualizarBairros('provCliente', 'bairroCliente')"></select>
+    <label><small>Município / Bairro:</small></label>
+    <select id="bairroCliente"></select>
+    <input id="condCliente" placeholder="Centralidade / Condomínio / Ponto de Referência">
+    <select id="servicoCliente"></select>
+    <textarea id="descTrabalho" rows="3" placeholder="Descreve o trabalho. Ex: Trocar 3 tomadas e 1 quadro elétrico / Pintar sala 20m² / Cano a vazar"></textarea>
+    <input id="valorCombinado" type="number" inputmode="numeric" min="1000" placeholder="Valor combinado ou orçamento estimado (Kz)" oninput="atualizarPreco()">
+    <p id="detalhePreco" style="font-size:13px;color:#065f46;"></p>
+    <small>💬 O valor fica protegido no Kamba Job e só é libertado ao profissional depois de confirmares que o serviço ficou bem feito.</small>
+    <button onclick="pedirProximo()">🔍 ACHAR PROFISSIONAL MAIS PRÓXIMO</button>
+    <p id="resultadoBusca" style="margin-top:10px;font-weight:bold;font-size:14px;"></p>
+    <button class="green" onclick="criarPedido()">✅ CRIAR PEDIDO COM GARANTIA</button>
+    <div class="garantia">
+      <b>🛡️ GARANTIA KAMBA JOB:</b><br>
+      Se o trabalho ficar mal feito, mandamos outro profissional corrigir OU devolvemos o teu dinheiro. Cobertura até 50.000 Kz.<br>
+      <b>⚠️ Esta garantia SÓ vale para pagamentos feitos DENTRO da plataforma.</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <b class="titulo">🏆 PONTOS KAMBA & RECOMPENSAS</b>
+    <small>Cliente: 10 pts por trabalho (50 pts = 50% desconto na taxa).<br>
+    Técnico/Empresa: 10 pts por trabalho (100 pts = Selo <b>KAMBA OURO</b> e destaque no topo).</small>
+    <p id="meusPontos" style="margin-top:8px;font-weight:bold;font-size:13px;"></p>
+  </div>
+
+  <div id="meusPedidos"></div>
+</div>
+
+<div id="aba-empresas" class="hidden">
+  <div class="card">
+    <b class="titulo">🏢 VITRINE DE EMPRESAS & PUBLICIDADE</b>
+    <small>Regista a tua empresa ou negócio para divulgar serviços, promoções e obras realizadas em toda Angola.</small>
+    <input id="emp-nome" placeholder="Nome da Empresa / Negócio">
+    <input id="emp-nif" placeholder="NIF (Opcional - dá selo Empresa Oficial)">
+    <select id="emp-prov"></select>
+    <select id="emp-cat"></select>
+    <textarea id="emp-desc" rows="3" placeholder="Apresenta os serviços da tua empresa, promoções ou horário de atendimento..."></textarea>
+    <input id="emp-img" placeholder="Link de foto do trabalho/logotipo (opcional)">
+    <input id="emp-tel" placeholder="WhatsApp Comercial ex: 925879688">
+    <button class="gold" onclick="cadastrarEmpresa()">🚀 PUBLICAR EMPRESA NA VITRINE</button>
+    <p id="resEmpresa" style="font-size:13px;font-weight:bold;"></p>
+  </div>
+  <div id="listaEmpresas"></div>
+</div>
+
+<div id="aba-tecnico" class="hidden">
+  <div class="card">
+    <b class="titulo">🧑‍🔧 CADASTRO TÉCNICO - Kamba Verificado</b>
+    <input id="t-nome" placeholder="Nome Completo">
+    <input id="t-tel" placeholder="WhatsApp ex: 925879688">
+    <select id="t-prov" onchange="atualizarBairros('t-prov', 't-bairro')"></select>
+    <select id="t-bairro"></select>
+    <input id="t-cond" placeholder="Centralidade / Bairro onde vives">
+    <select id="t-skill"></select>
+    <input id="t-bi" placeholder="Nº do BI (Confidencial - não aparece ao público)">
+    <input id="t-garante" placeholder="Quem garante por ti? (Nome e contacto de 1 pessoa)">
+    <button class="green" onclick="cadastrarTecnico()">Cadastrar como Técnico Verificado</button>
+    <p id="resTecnico" style="font-size:13px;font-weight:bold;"></p>
+  </div>
+  <div class="card">
+    <b class="titulo">📋 TÉCNICOS VERIFICADOS NA REDE</b>
+    <div id="listaTecnicos">A carregar técnicos da nuvem...</div>
+  </div>
+</div>
+
+<div id="aba-comunidade" class="hidden">
+  <div class="card">
+    <b class="titulo">💬 Comunidade & Portfólio de Trabalhos</b>
+    <small>Publica trabalhos concluídos, disponibilidade ou pedidos de orçamento para toda a comunidade.</small>
+    <input id="nomePost" placeholder="Teu nome ou Empresa">
+    <select id="tipoPost">
+      <option value="trabalho">📸 Trabalho Concluído / Portfólio</option>
+      <option value="disponivel">🟢 Estou Disponível Hoje</option>
+      <option value="pedido">📢 Preciso de Orçamento / Subcontratação</option>
+    </select>
+    <textarea id="textoPost" rows="3" placeholder="Descreve o trabalho feito, preço médio ou o que precisas..."></textarea>
+    <input id="imgPost" placeholder="Link de foto do serviço (opcional)">
+    <button onclick="publicar()">Publicar na Comunidade</button>
+  </div>
+  <div id="feed">A carregar publicações...</div>
+</div>
+
+<div id="aba-pagamento" class="hidden">
+  <div class="card">
+    <b class="titulo">💳 PAGAMENTO SEGURO - MULTICAIXA EXPRESS</b>
+    <p id="resumoPedido" style="font-size:14px;">Nenhum pedido ativo selecionado.</p>
+    <p style="font-size:13px;background:#f9fafb;padding:10px;border-radius:8px;">
+      1. Abre o <b>Multicaixa Express</b><br>
+      2. Faz transferência para <b>925 879 688 - KAMBA JOB</b><br>
+      3. Insere o código de comprovativo abaixo e clica em Confirmar
+    </p>
+    <p id="referencia" style="font-weight:bold;color:#1e40af;"></p>
+    <input id="codComprovativo" placeholder="Nº da transação / Comprovativo Multicaixa">
+    <button class="green" onclick="confirmarPagamento()">✅ JÁ PAGUEI NO MULTICAIXA EXPRESS</button>
+    <button class="orange" onclick="pagarCash()">💵 VOU PAGAR EM DINHEIRO NO FIM</button>
+    <div class="lock" id="numeroEscondido">🔒 NÚMERO DO TÉCNICO ESCONDIDO<br><small>Aparece depois de criares e confirmares o pedido.</small></div>
+  </div>
+  <div class="card">
+    <b class="titulo">🧑‍🔧 PAINEL DE EXECUÇÃO DO SERVIÇO</b>
+    <p id="painelTecnico" style="font-size:13px;"></p>
+    <button class="green" onclick="tecnicoChegou()">📍 Técnico Chegou no Local</button>
+    <button onclick="tecnicoTerminou()">🔧 Trabalho Terminado</button>
+    <div id="confirmacaoCliente" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<nav>
+  <div id="nav-inicio" class="active" onclick="mostrar('inicio')">🏠<br>Pedir</div>
+  <div id="nav-empresas" onclick="mostrar('empresas')">🏢<br>Empresas</div>
+  <div id="nav-tecnico" onclick="mostrar('tecnico')">🧑‍🔧<br>Técnicos</div>
+  <div id="nav-comunidade" onclick="mostrar('comunidade')">💬<br>Trabalhos</div>
+  <div id="nav-pagamento" onclick="mostrar('pagamento')">💳<br>Pagar</div>
+</nav>
+
+<script>
+const MEU_NUMERO = "244925879688";
+const TAXA_PERCENT = 10;
+
 
 </body>
 </html>
