@@ -1,0 +1,23 @@
+{
+  "name": "KAMBA JOB - Serviços e Negócios em Angola",
+  "short_name": "Kamba Job",
+  "description": "Técnicos verificados, compra e venda e empresas nas 21 províncias de Angola.",
+  "start_url": "/kamba-job/index.html",
+  "scope": "/kamba-job/",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "ICON.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "ICON.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
