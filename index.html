@@ -4,141 +4,268 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KAMBA JOB 2.0 - Tudo o que precisas. Perto de ti.</title>
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#111827">
+<meta name="description" content="A plataforma digital para o dia a dia dos angolanos: mercado, serviços, emprego, negócios, entregas e educação.">
+<meta name="theme-color" content="#6a00ff">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script src="https://unpkg.com"></script>
+<link rel="manifest" href="manifest.json">
 <style>
-  :root {
-    --bg: #f3f4f6;
-    --card: #ffffff;
-    --text: #111827;
-    --muted: #6b7280;
-    --border: #e5e7eb;
-    --accent: #f59e0b;
-    --green: #16a34a;
-    --red: #dc2626;
-    --blue: #2563eb;
-  }
-  body.dark {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --border: #334155;
-  }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; transition: 0.2s; }
-  header { background: linear-gradient(135deg, #111827, #1f2937); color: #fff; padding: 16px 14px; text-align: center; border-bottom: 3px solid var(--accent); position: relative; }
-  header h1 { margin: 6px 0 2px; font-size: 21px; color: var(--accent); letter-spacing: 0.5px; }
-  header p { margin: 0; font-size: 12px; opacity: 0.9; }
-  .header-actions { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; }
-  .icon-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; position: relative; }
-  .notif-dot { position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; background: var(--red); border-radius: 50%; }
-  .card { background: var(--card); margin: 12px; padding: 15px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid var(--border); }
-  .card-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  input, select, textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--bg); color: var(--text); }
-  button { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 10px; background: #111827; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-  button.green { background: var(--green); }
-  button.gold { background: var(--accent); color: #111; }
-  button.blue { background: var(--blue); }
-  button.orange { background: #ea580c; }
-  button.grey { background: #374151; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .garantia { background: rgba(22, 163, 74, 0.1); border-left: 4px solid var(--green); padding: 10px; margin-top: 12px; font-size: 12px; border-radius: 8px; display: flex; gap: 8px; align-items: flex-start; }
-  .lock { background: rgba(245, 158, 11, 0.15); border: 1px dashed var(--accent); padding: 12px; text-align: center; border-radius: 10px; margin-top: 10px; font-weight: bold; font-size: 13px; }
-  .hidden { display: none; }
-  .tag { display: inline-flex; align-items: center; gap: 4px; background: rgba(107, 114, 128, 0.15); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; margin-right: 4px; margin-top: 4px; }
-  .tag.ouro { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
-  .tag.empresa { background: #dbeafe; color: #1e40af; }
-  .tag.sos { background: #fee2e2; color: #b91c1c; }
-  .flex { display: flex; align-items: center; gap: 12px; }
-  .avatar { width: 42px; height: 42px; border-radius: 50%; background: #111827; color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0; }
-  .post-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
-
-  /* SUBPASTAS / SUB-ABAS COM ÍCONES REAIS */
-  .subtabs { display: flex; gap: 6px; margin: 12px 12px 0; }
-  .subtabs button { margin: 0; padding: 10px 6px; font-size: 12px; background: var(--card); color: var(--muted); border: 1px solid var(--border); flex-direction: column; gap: 4px; }
-  .subtabs button.active { background: var(--accent); color: #111; border-color: var(--accent); }
-
-  /* TRACKING VISUAL AO VIVO */
-  .tracker { display: flex; justify-content: space-between; position: relative; margin: 14px 0 6px; }
-  .tracker::before { content: ""; position: absolute; top: 14px; left: 10%; right: 10%; height: 3px; background: var(--border); z-index: 1; }
-  .step { position: relative; z-index: 2; text-align: center; flex: 1; }
-  .step-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--border); color: var(--muted); display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; font-size: 12px; font-weight: bold; }
-  .step.done .step-dot { background: var(--green); color: #fff; }
-  .step.active .step-dot { background: var(--accent); color: #111; transform: scale(1.12); }
-  .step-label { font-size: 10px; font-weight: 600; color: var(--muted); }
-  .step.done .step-label, .step.active .step-label { color: var(--text); font-weight: bold; }
-
-  /* ESTRELAS DE AVALIAÇÃO */
-  .stars { display: flex; gap: 6px; justify-content: center; margin: 8px 0; font-size: 26px; cursor: pointer; }
-  .stars span { color: #9ca3af; }
-  .stars span.ativa { color: #f59e0b; }
-
-  /* MENU INFERIOR COM ÍCONES REAIS */
-  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; display: flex; justify-content: space-around; align-items: center; padding: 8px 4px; border-top: 2px solid var(--accent); z-index: 999; }
-  nav div { color: #9ca3af; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; cursor: pointer; flex: 1; }
-  nav div.active { color: var(--accent); font-weight: bold; }
-  nav div.btn-plus { background: var(--accent); color: #111827; border-radius: 14px; padding: 6px 10px; margin-top: -14px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4); font-weight: bold; }
+:root{--bg:#f3f1f8;--card:#fff;--tx:#1d1a26;--mut:#6b6780;--line:#e2dff0;--soft:#f3f1f8;--pri:#6a00ff;--acc:#ff8a1f;--ok:#17a34a;--okbg:#e6f7ec;--warn:#fff3cd;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14111d;--card:#201b2e;--tx:#f1eef8;--mut:#a9a3c0;--line:#352e4b;--soft:#2a2440;--okbg:#14301f;--warn:#3a3015}}
+:root[data-theme="dark"]{--bg:#14111d;--card:#201b2e;--tx:#f1eef8;--mut:#a9a3c0;--line:#352e4b;--soft:#2a2440;--okbg:#14301f;--warn:#3a3015}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);padding-bottom:92px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pri);z-index:30}
+header{background:linear-gradient(135deg,#4b00b5,#6a00ff);color:#fff;padding:12px;display:flex;align-items:center;gap:10px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+header img{width:44px;height:44px;border-radius:50%;background:#fff}header h1{font-size:18px;letter-spacing:1px}header small{font-size:11px;opacity:.9}
+.card{background:var(--card);margin:10px 12px;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.t{display:block;font-size:15px;margin-bottom:6px}small,.mut{color:var(--mut);font-size:12px}
+input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid #a56bff}
+button{width:100%;padding:12px;border:0;border-radius:10px;font-weight:bold;margin-top:6px;color:#fff;background:var(--pri);font-size:14px;cursor:pointer}
+button:active{transform:scale(.98)}.g{background:#25D366}.o{background:#ff6600}.gr{background:#888}.r{background:var(--bad)}.sm{width:auto;padding:8px 12px;font-size:13px;margin:4px 4px 0 0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--card);border-radius:14px;padding:12px 4px;text-align:center;font-size:12px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.07);cursor:pointer}.tile span{display:block;font-size:26px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 12px}.chip{flex:none;padding:7px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:13px;cursor:pointer}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold;background:var(--soft);margin:2px 4px 0 0}.ver{background:#25D366;color:#fff}.dst{background:#FFB800;color:#000}
+.li img{width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-bottom:8px}.pr{color:var(--ok);font-weight:bold}
+.demo{background:var(--warn);border-left:4px solid #ff6600;margin:10px 12px;padding:10px;border-radius:8px;font-size:12px}
+.status{padding:6px;border-radius:8px;text-align:center;font-weight:bold;font-size:12px;margin:6px 0;background:var(--soft)}
+.gar{background:var(--okbg);border:1px solid var(--ok);border-radius:10px;padding:10px;margin-top:8px;font-size:13px}
+.hidden{display:none}.bub{padding:8px 12px;border-radius:14px;margin:4px 0;max-width:80%;font-size:14px;background:var(--soft)}.bub.me{background:var(--pri);color:#fff;margin-left:auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:20;align-items:end}
+nav div{text-align:center;font-size:11px;cursor:pointer;color:var(--mut);padding:2px}nav div span{display:block;font-size:20px}nav div.on{color:#a56bff;font-weight:bold}
+nav .pub span{background:var(--acc);color:#fff;width:48px;height:48px;border-radius:50%;margin:-22px auto 2px;line-height:48px;font-size:26px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;align-items:flex-end}#sheet.on{display:flex}
+#sheet>div{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:85%;overflow:auto}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;z-index:60;max-width:90%;text-align:center;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
+<header><img src="icon-192.png" alt="Kamba Job"><div style="flex:1"><h1>KAMBA JOB</h1><small>Tudo o que precisas. Perto de ti. 🇦🇴</small></div><button class="sm" style="background:rgba(255,255,255,.2);margin:0" onclick="notifs()" aria-label="Notificações">🔔<b id="nb" style="color:#ffd24d"></b></button><button class="sm" style="background:rgba(255,255,255,.2);margin:0" onclick="tema()" aria-label="Tema">🌓</button></header>
+<div id="modo"></div>
+<main id="view"></main>
+<nav>
+  <div id="n-inicio" onclick="ir('inicio')"><span>🏠</span>Início</div>
+  <div id="n-exp" onclick="ir('exp')"><span>🔎</span>Explorar</div>
+  <div class="pub" id="n-pub" onclick="ir('pub')"><span>＋</span>Publicar</div>
+  <div id="n-msg" onclick="ir('msg')"><span>💬</span>Mensagens</div>
+  <div id="n-perfil" onclick="ir('perfil')"><span>👤</span>Perfil</div>
+</nav>
+<div id="sheet" onclick="if(event.target===this)fecha()"><div id="sheetc"></div></div>
+<div id="toast"></div>
 
-<header>
-  <div class="header-actions">
-    <button class="icon-btn" onclick="mostrar('mensagens')" title="Notificações e Pedidos">
-      <i data-lucide="bell" style="width:18px;height:18px;"></i>
-      <span class="notif-dot"></span>
-    </button>
-    <button class="icon-btn" onclick="alternarTema()" title="Alternar Tema">
-      <i data-lucide="sun-moon" style="width:18px;height:18px;"></i>
-    </button>
-  </div>
-  <img src="icon-192.png" onerror="this.src='Logotipo1.jpg'" alt="Kamba Job" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;"><br>
-  <h1>KAMBA JOB</h1>
-  <p>Tudo o que precisas. Perto de ti. 🇦🇴</p>
-  <button id="btnInstalar" class="gold hidden" style="max-width:215px;margin:8px auto 0;padding:7px 12px;font-size:12px;">
-    <i data-lucide="smartphone" style="width:15px;height:15px;"></i> Instalar App Kamba Job
-  </button>
-</header>
+<script>
+/* ===== CONFIGURAÇÃO: cola aqui os dados do teu projeto Supabase (Project Settings > API) ===== */
+const CFG={url:"",key:""};
+const MEU="244925879688",TAXA=10;
+const $=i=>document.getElementById(i);
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kz=n=>Math.round(n).toLocaleString('pt-PT')+" Kz";
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const wa=(n,m)=>window.open("https://wa.me/"+n+"?text="+encodeURIComponent(m),"_blank");
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
+function tema(){const r=document.documentElement,d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"}
+function abre(h){$('sheetc').innerHTML=h;$('sheet').classList.add('on')}function fecha(){$('sheet').classList.remove('on')}
 
-<!-- 1. PASTA INÍCIO -->
-<div id="aba-inicio">
-  <div id="trackingAoVivo"></div>
+/* ===== CAMADA DE DADOS: Supabase (real, partilhada) ou demonstração (só neste telemóvel) ===== */
+const sb=(CFG.url&&CFG.key&&window.supabase)?supabase.createClient(CFG.url,CFG.key):null;
+const DB={
+  async list(t,q={},ord="created_at"){
+    if(sb){let r=sb.from(t).select('*');for(const k in q)r=r.eq(k,q[k]);const{data,error}=await r.order(ord,{ascending:false});if(error)throw error;return data}
+    return ls('k3_'+t,[]).filter(x=>Object.keys(q).every(k=>x[k]===q[k])).reverse()},
+  async add(t,row){
+    if(sb){const{data,error}=await sb.from(t).insert(row).select().single();if(error)throw error;return data}
+    const a=ls('k3_'+t,[]);const r={...row,id:uid(),created_at:new Date().toISOString()};a.push(r);sv('k3_'+t,a);return r},
+  async set(t,id,p){
+    if(sb){const{error}=await sb.from(t).update(p).eq('id',id);if(error)throw error;return}
+    const a=ls('k3_'+t,[]);const i=a.findIndex(x=>x.id===id);if(i>=0)a[i]={...a[i],...p};sv('k3_'+t,a)}
+};
+const K={produto:["🛍️","Mercado","Fazer encomenda"],servico:["🔧","Serviços","Pedir orçamento"],emprego:["💼","Emprego","Candidatar-me"],negocio:["🏪","Negócios","Pedir orçamento"],entrega:["🚚","Entregas","Pedir entrega"],educacao:["🎓","Educação","Pedir aula"]};
+const PROV={"Luanda":["Ingombota","Maianga","Samba","Sambizanga","Rangel","Cazenga","Cacuaco","Viana","Zango","Belas","Talatona","Camama","Kilamba","Benfica","Mussulo","Cidade Universitária"],"Bengo":["Caxito","Dande"],"Benguela":["Benguela","Lobito","Catumbela"],"Bié":["Cuito"],"Cabinda":["Cabinda"],"Cuando":["Mavinga"],"Cubango":["Menongue"],"Cuanza Norte":["N’dalatando"],"Cuanza Sul":["Sumbe"],"Cunene":["Ondjiva"],"Huambo":["Huambo","Caála"],"Huíla":["Lubango","Matala"],"Icolo e Bengo":["Catete"],"Lunda Norte":["Dundo"],"Lunda Sul":["Saurimo"],"Malanje":["Malanje"],"Moxico":["Luena"],"Moxico Leste":["Cazombo"],"Namibe":["Moçâmedes"],"Uíge":["Uíge"],"Zaire":["M’banza Kongo","Soyo"]};
+const EST={pedido:"Aguarda orçamento",candidatura:"Candidatura enviada",orcamentado:"Orçamento recebido",aceite:"Orçamento aceite: falta pagar",pagamento_declarado:"Pagamento declarado: a equipa está a confirmar",pago:"Pago e confirmado pela equipa",feito:"Trabalho feito: confirma a receção",concluido:"Concluído",cancelado:"Cancelado"};
 
-  <!-- SUBPASTA: SERVIÇOS RÁPIDOS 1-CLIQUE -->
-  <div class="card">
-    <div class="card-title"><i data-lucide="zap" style="width:18px;height:18px;color:#f59e0b;"></i> Serviços Rápidos (1 Clique)</div>
-    <div class="grid-2">
-      <button class="grey" style="flex-direction:column;align-items:flex-start;padding:10px;font-size:12px;" onclick="pacoteRapido('4. Refrigeração e Ar Condicionado (AVAC)','Manutenção e limpeza de AC',20000)">
-        <span style="display:flex;align-items:center;gap:6px;"><i data-lucide="wind" style="width:15px;height:15px;color:#38bdf8;"></i> Manutenção AC</span>
-        <small style="color:#fde68a;">20.000 Kz</small>
-      </button>
-      <button class="grey" style="flex-direction:column;align-items:flex-start;padding:10px;font-size:12px;" onclick="pacoteRapido('2. Eletricidade Residencial e Predial','Reparação elétrica / disjuntor / tomadas',15000)">
-        <span style="display:flex;align-items:center;gap:6px;"><i data-lucide="plug-zap" style="width:15px;height:15px;color:#facc15;"></i> Eletricista SOS</span>
-        <small style="color:#fde68a;">15.000 Kz</small>
-      </button>
-      <button class="grey" style="flex-direction:column;align-items:flex-start;padding:10px;font-size:12px;" onclick="pacoteRapido('1. Canalização e Hidráulica','Reparação de fuga de água / torneira',12000)">
-        <span style="display:flex;align-items:center;gap:6px;"><i data-lucide="droplets" style="width:15px;height:15px;color:#60a5fa;"></i> Canalizador</span>
-        <small style="color:#fde68a;">12.000 Kz</small>
-      </button>
-      <button class="grey" style="flex-direction:column;align-items:flex-start;padding:10px;font-size:12px;" onclick="pacoteRapido('14. Estética, Manicure e Beleza ao Domicílio','Manicure e Pedicure ao domicílio',8000)">
-        <span style="display:flex;align-items:center;gap:6px;"><i data-lucide="sparkles" style="width:15px;height:15px;color:#f472b6;"></i> Beleza em Casa</span>
-        <small style="color:#fde68a;">8.000 Kz</small>
-      </button>
-    </div>
-  </div>
+let me=null,L=[],tab='inicio',F={k:"",q:"",p:""},thread=null,FAV=new Set(),RAT={};
+const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join("");
+const munSel=(p,m)=>{$(m).innerHTML=opts(PROV[$(p).value])};
 
-  <!-- SUBPASTA: PEDIR TÉCNICO -->
-  <div class="card">
-    <div class="card-title"><i data-lucide="wrench" style="width:18px;height:18px;color:#16a34a;"></i> Pedir Técnico ou Serviço (21 Províncias)</div>
-    <select id="provCliente" onchange="atualizarBairros('provCliente','bairroCliente')"></select>
-    <select id="bairroCliente"></select>
-    <input id="condCliente" placeholder="Centralidade / Condomínio / Ponto de referência">
-    <select id="servicoCliente"></select>
-    <select id="urgenciaCliente">
-      <option value="normal">Agendamento normal</option>
-      <option value="sos">URGENTE / Emergência hoje</option>
-    </select>
+async function boot(){
+  $('modo').innerHTML=sb?"":`<div class="demo"><b>Modo demonstração.</b> Os dados ficam só neste telemóvel. Para uso real com várias pessoas, liga o Supabase (ver instruções) e não haverá nada simulado.</div>`;
+  if(sb){const{data}=await sb.auth.getSession();if(data.session)await loadMe(data.session.user);sb.auth.onAuthStateChange((_,s)=>{if(!s)me=null})}
+  else{me=ls('k3_me',null)}
+  if(!sb&&!ls('k3_listings',null)){sv('k3_listings',[
+   {id:"x1",owner:"demo",owner_nome:"Exemplo",kind:"servico",titulo:"Eletricista residencial (exemplo)",descricao:"Instalações, quadros e reparações.",preco:null,prov:"Luanda",mun:"Camama",contacto:"925879688",estado:"ativo",destaque:true,created_at:new Date().toISOString()},
+   {id:"x2",owner:"demo",owner_nome:"Exemplo",kind:"produto",titulo:"Fogão 4 bocas (exemplo)",descricao:"Pouco uso, bom estado.",preco:60000,prov:"Luanda",mun:"Viana",contacto:"925879688",estado:"ativo",destaque:false,created_at:new Date().toISOString()},
+   {id:"x3",owner:"demo",owner_nome:"Exemplo",kind:"emprego",titulo:"Ajudante de pedreiro (exemplo)",descricao:"Obra em Talatona, 3 meses.",preco:150000,prov:"Luanda",mun:"Talatona",contacto:"925879688",estado:"ativo",destaque:false,created_at:new Date().toISOString()}])}
+  ir('inicio');
+}
+async function loadMe(u){const r=await sb.from('profiles').select('*').eq('id',u.id).single();me=r.data?{...r.data,email:u.email}:null}
+async function ir(t){
+  tab=t;['inicio','exp','pub','msg','perfil'].forEach(x=>$('n-'+x).classList.toggle('on',x===t));
+  await carrega(t);
+  await render();scrollTo(0,0)
+}
+async function render(){$('view').innerHTML=await V[tab]()}
+const need=()=>{if(me)return true;toast("Entra ou cria conta primeiro");ir('perfil');return false};
+
+/* ===== VISTAS ===== */
+const V={};
+V.inicio=async()=>`
+ <img src="banner.webp" alt="KAMBA JOB - Comunidade de Biscates em Luanda" style="display:block;width:100%;height:auto">
+ <div class="card"><input id="q" placeholder="🔎 Pesquisar produtos, serviços e empregos..." onkeydown="if(event.key==='Enter')pesq()"><button onclick="pesq()">Pesquisar</button></div>
+ <div class="card" style="background:none;box-shadow:none;padding:0 0 0"><b class="t">O que procuras hoje?</b><div class="grid">${Object.entries(K).map(([k,v])=>`<div class="tile" onclick="filtrarK('${k}')"><span>${v[0]}</span>${v[1]}</div>`).join("")}</div></div>
+ <b class="t" style="margin:14px 12px 0">⭐ Destaques para ti</b>${cards(L.filter(l=>l.destaque).concat(L.filter(l=>!l.destaque)).slice(0,4))}
+ <div class="card"><b class="t">💰 Publica e ganha dinheiro</b><small>Tens uma loja, produto, profissão ou vaga? Publica em menos de 2 minutos.</small><button class="o" onclick="ir('pub')">Publicar agora</button></div>`;
+function pesq(){F={k:"",q:$('q').value.trim(),p:""};ir('exp')}
+function filtrarK(k){F={k,q:"",p:""};ir('exp')}
+V.exp=async()=>{
+  const q=F.q.toLowerCase(),R=L.filter(l=>(!F.k||l.kind===F.k)&&(!F.p||l.prov===F.p)&&(!F.o||l.owner===F.o)&&(!q||(l.titulo+" "+(l.descricao||"")).toLowerCase().includes(q)));
+  return `<div class="card"><input id="eq" value="${esc(F.q)}" placeholder="Pesquisar..." onchange="F.q=this.value;render()"><select onchange="F.p=this.value;render()"><option value="">Todas as províncias</option>${Object.keys(PROV).map(p=>`<option ${F.p===p?"selected":""}>${p}</option>`).join("")}</select></div>
+  <div class="chips"><div class="chip ${!F.k?'on':''}" onclick="F.k='';render()">Tudo</div>${Object.entries(K).map(([k,v])=>`<div class="chip ${F.k===k?'on':''}" onclick="F.k='${k}';render()">${v[0]} ${v[1]}</div>`).join("")}</div>
+  ${F.k==='negocio'?await lojas():""}${cards(R)||`<div class="card"><small>Nada encontrado. Sê o primeiro a publicar nesta categoria!</small></div>`}`};
+function cards(a){return a.map(l=>{const rt=RAT[l.owner];return `<div class="card li">${l.foto?`<img src="${esc(l.foto)}" alt="">`:""}<span class="tag">${K[l.kind][0]} ${K[l.kind][1]}</span>${l.destaque?'<span class="tag dst">⭐ Destaque</span>':""}${rt?`<span class="tag">⭐ ${rt.media} (${rt.n})</span>`:""}<b class="t" style="margin-top:4px">${esc(l.titulo)}</b><span class="pr">${l.preco?kz(l.preco):"Preço a combinar"}</span> <small>· ${esc(l.mun||"")}, ${esc(l.prov||"")} · ${esc(l.owner_nome||"")}</small><p style="margin:6px 0;font-size:14px">${esc(l.descricao||"")}</p>
+  <button onclick="pedir('${l.id}')">${K[l.kind][2]}</button><div class="row"><button class="g" onclick="zap('${l.id}')">💬 WhatsApp</button><button class="gr" onclick="msgIni('${l.id}')">✉️ Mensagem</button></div>
+  <button class="sm gr" onclick="fav('${l.id}')">${FAV.has(l.id)?"❤️ Guardado":"🤍 Guardar"}</button><button class="sm gr" onclick="partilhar('${l.id}')">📤 Partilhar</button><a class="sm gr" style="display:inline-block;text-decoration:none;color:#fff;border-radius:10px" target="_blank" rel="noopener" href="https://www.openstreetmap.org/search?query=${encodeURIComponent((l.mun||"")+", "+(l.prov||"")+", Angola")}">📍 Mapa</a><button class="sm gr" onclick="denunciar('${l.id}')">🚩</button></div>`}).join("")}
+function zap(id){const l=L.find(x=>x.id===id);wa("244"+String(l.contacto).replace(/\D/g,"").slice(-9),`Olá! Vi o teu anúncio no Kamba Job: ${l.titulo}.`)}
+
+V.pub=async()=>{
+  if(!me)return `<div class="card"><b class="t">Publicar</b><small>Cria uma conta (30 segundos) para publicares.</small><button onclick="ir('perfil')">Entrar / Criar conta</button></div>`;
+  return `<div class="card"><b class="t">＋ Publicar anúncio</b>
+  <select id="pk">${Object.entries(K).map(([k,v])=>`<option value="${k}">${v[0]} ${v[1]}</option>`).join("")}</select>
+  <input id="pt" placeholder="Título. Ex: Canalizador / Samsung A54 / Vaga de motorista">
+  <input id="pp" type="number" inputmode="numeric" placeholder="Preço em Kz (deixa vazio para a combinar)">
+  <select id="pv" onchange="munSel('pv','pm')">${opts(Object.keys(PROV))}</select><select id="pm">${opts(PROV.Luanda)}</select>
+  <textarea id="pd" rows="3" placeholder="Descrição"></textarea>
+  <input id="pc" type="tel" placeholder="WhatsApp de contacto" value="${esc(me.telefone||"")}">
+  <input id="pf" type="file" accept="image/*">
+  <button class="g" onclick="publicar()">Publicar</button></div>`};
+async function foto(f){
+  if(!f)return null;
+  const url=await new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),'image/jpeg',.7)};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(f)});
+  if(!url)return null;
+  if(sb){const p=me.id+"/"+uid()+".jpg";const{error}=await sb.storage.from('fotos').upload(p,url,{contentType:'image/jpeg'});if(error)return null;return sb.storage.from('fotos').getPublicUrl(p).data.publicUrl}
+  return await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(url)})}
+async function publicar(){
+  const t=$('pt').value.trim(),c=$('pc').value.replace(/\D/g,"");
+  if(!t)return toast("Falta o título");if(c.length<9)return toast("Mete o teu WhatsApp");
+  try{await DB.add('listings',{owner:me.id,owner_nome:me.nome,kind:$('pk').value,titulo:t,descricao:$('pd').value.trim(),preco:parseInt($('pp').value)||null,prov:$('pv').value,mun:$('pm').value,contacto:c,foto:await foto($('pf').files[0]),estado:'ativo',destaque:false});toast("Anúncio publicado ✅");ir('exp')}catch(e){toast("Erro: "+e.message)}
+}
+
+/* ===== PEDIDOS / ORÇAMENTOS / PAGAMENTO CONFIRMADO PELA EQUIPA ===== */
+function pedir(id){
+  if(!need())return;const l=L.find(x=>x.id===id);
+  if(l.owner===me.id)return toast("Este anúncio é teu");
+  const emp=l.kind==='emprego';
+  abre(`<b class="t">${K[l.kind][2]}: ${esc(l.titulo)}</b><textarea id="rd" rows="3" placeholder="${emp?"Fala um pouco de ti e da tua experiência":"Descreve o que precisas (medidas, local, quantidade...)"}"></textarea>${emp?"":`<input id="ro" type="number" inputmode="numeric" placeholder="Valor que pretendes pagar (opcional, Kz)">`}<small>${emp?"":"O preço depende do trabalho: o profissional responde com o orçamento e só pagas se aceitares."}</small><button class="g" onclick="enviarPedido('${id}')">Enviar</button>`)}
+async function enviarPedido(id){
+  const l=L.find(x=>x.id===id),d=$('rd').value.trim();if(!d)return toast("Escreve uma descrição");
+  try{await DB.add('requests',{listing_id:id,kind:l.kind,titulo:l.titulo,descricao:d,cliente:me.id,prestador:l.owner,orcamento:$('ro')?parseInt($('ro').value)||null:null,estado:l.kind==='emprego'?'candidatura':'pedido'});fecha();toast("Enviado ✅ Acompanha em Perfil");ir('perfil')}catch(e){toast("Erro: "+e.message)}}
+function ask(tit,ph,cb){window._cb=cb;abre(`<b class="t">${tit}</b><input id="ai" type="number" inputmode="numeric" placeholder="${ph}"><button onclick="const v=parseInt($('ai').value);if(v)window._cb(v)">Confirmar</button>`)}
+async function mudar(id,p,msg){try{await DB.set('requests',id,p);fecha();toast(msg||"Atualizado");render()}catch(e){toast("Não permitido: "+e.message)}}
+function acoes(r){
+  const eu=me.id,cli=r.cliente===eu,pre=r.prestador===eu;let h="";
+  if(pre&&r.estado==='pedido')h=`<button onclick="ask('Envia o teu orçamento','Valor total em Kz',v=>mudar('${r.id}',{valor:v,taxa:Math.round(v*${TAXA}/100),estado:'orcamentado'},'Orçamento enviado'))">💬 Enviar orçamento</button>`;
+  if(cli&&r.estado==='orcamentado')h=`<div class="gar">Orçamento: <b>${kz(r.valor)}</b> (taxa Kamba Job ${kz(r.taxa)} incluída)</div><button class="g" onclick="mudar('${r.id}',{estado:'aceite'},'Orçamento aceite')">✅ Aceitar orçamento</button>`;
+  if(cli&&r.estado==='aceite')h=`<button class="g" onclick="declarar('${r.id}')">💳 Pagar por Multicaixa Express</button>`;
+  if(pre&&r.estado==='pago')h=`<button onclick="mudar('${r.id}',{estado:'feito'},'Marcado como feito')">🔧 Trabalho feito</button>`;
+  if(cli&&r.estado==='feito')h=`<button class="g" onclick="ask('Nota de 1 a 5 estrelas','1 a 5',v=>mudar('${r.id}',{estado:'concluido',nota:Math.min(5,Math.max(1,v))},'Concluído. Obrigado!'))">✅ Confirmar receção e avaliar</button>`;
+  if(cli&&r.estado==='feito')h+=`<button class="r" onclick="disputa('${r.id}')">⚠️ Reclamar (disputa)</button>`;
+  if(cli&&['pedido','candidatura','orcamentado'].includes(r.estado))h+=`<button class="gr" onclick="mudar('${r.id}',{estado:'cancelado'},'Cancelado')">Cancelar</button>`;
+  return h}
+async function declarar(id){
+  const r=(await DB.list('requests')).find(x=>x.id===id),ref="KJ"+Math.floor(Math.random()*90000+10000);
+  try{await DB.add('payments',{request_id:id,payer:me.id,valor:r.valor,referencia:ref,estado:'declarado'});await DB.set('requests',id,{estado:'pagamento_declarado'});
+  abre(`<b class="t">Pagamento por Multicaixa Express</b><p>1. Transfere <b>${kz(r.valor)}</b> para <b>925 879 688 (KAMBA JOB)</b><br>2. Usa a referência <b>${ref}</b><br>3. Envia o comprovativo no WhatsApp</p><small>O pedido só avança quando a equipa Kamba Job confirmar a receção do dinheiro. Nada é dado como pago automaticamente.</small><button class="g" onclick="wa(MEU,'Pagamento ${ref}: ${kz(r.valor)}. Segue o comprovativo.');fecha();render()">📎 Enviar comprovativo</button>`)}catch(e){toast("Erro: "+e.message)}}
+
+V.perfil=async()=>{
+  if(!me)return `<div class="card"><b class="t">👤 Entrar no Kamba Job</b>
+   ${sb?`<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Palavra-passe (mín. 6)">`:""}
+   <input id="nm" placeholder="O teu nome"><input id="tl" type="tel" placeholder="WhatsApp ex: 925879688">
+   <button onclick="entrar(false)">Criar conta</button>${sb?`<button class="gr" onclick="entrar(true)">Já tenho conta: Entrar</button><button class="sm gr" onclick="recuperar()">Esqueci a palavra-passe</button>`:""}</div>`;
+  const R=(await DB.list('requests')).filter(r=>r.cliente===me.id||r.prestador===me.id),M=(await DB.list('listings')).filter(l=>l.owner===me.id);
+  return `<div class="card"><div class="row" style="align-items:center"><div><b>${esc(me.nome)}</b> ${me.verificado?'<span class="tag ver">✅ Verificado</span>':""}<br><small>${esc(me.telefone||"")} ${me.role==='admin'?"· Administrador":""}</small></div><button class="sm gr" onclick="sair()">Sair</button></div></div>
+  ${me.role==='admin'?`<div class="card"><b class="t">🛠️ Administração</b><button class="o" onclick="admin()">Abrir painel</button></div>`:""}
+  <b class="t" style="margin:12px 12px 0">📋 Os meus pedidos</b>
+  ${R.map(r=>`<div class="card"><span class="tag">${K[r.kind]?K[r.kind][0]:""} ${r.cliente===me.id?"Pedi":"Recebi"}</span><b class="t">${esc(r.titulo)}</b><small>${esc(r.descricao||"")}</small><div class="status">${EST[r.estado]}${r.nota?" · "+"★".repeat(r.nota):""}</div>${acoes(r)}</div>`).join("")||`<div class="card"><small>Ainda sem pedidos.</small></div>`}
+  <div class="card"><b class="t">🏪 A minha loja</b><small>Cria a página da tua loja ou negócio e aparece em Negócios.</small><button class="o" onclick="lojaForm()">Criar / editar loja</button><button id="inst" class="${dp?"":"hidden"} g" onclick="instalar()">📲 Instalar app no telemóvel</button></div>
+  <b class="t" style="margin:12px 12px 0">❤️ Favoritos</b>${cards(L.filter(l=>FAV.has(l.id)))||`<div class="card"><small>Toca em Guardar nos anúncios que te interessam.</small></div>`}
+  <b class="t" style="margin:12px 12px 0">🏷️ Os meus anúncios</b>
+  ${M.map(l=>`<div class="card"><b>${esc(l.titulo)}</b> <small>· ${l.estado}</small><button class="sm gr" onclick="DB.set('listings','${l.id}',{estado:'${l.estado==='ativo'?'oculto':'ativo'}'}).then(render)">${l.estado==='ativo'?"Ocultar":"Reativar"}</button><button class="sm o" onclick="wa(MEU,'Quero destacar o meu anúncio ${l.id} no Kamba Job')">⭐ Destacar</button></div>`).join("")||`<div class="card"><small>Ainda não publicaste nada.</small></div>`}`};
+async function entrar(login){
+  const nome=$('nm').value.trim(),tel=$('tl').value.replace(/\D/g,"");
+  if(!sb){if(!nome)return toast("Escreve o teu nome");me={id:"eu",nome,telefone:tel,role:'user',verificado:false};sv('k3_me',me);return ir('perfil')}
+  const email=$('em').value.trim(),pw=$('pw').value;if(!email||pw.length<6)return toast("Email e palavra-passe (mín. 6)");
+  const r=login?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:{nome,telefone:tel}}});
+  if(r.error)return toast(r.error.message);if(!r.data.session)return toast("Confirma o teu email para entrares");
+  await loadMe(r.data.session.user);ir('perfil')}
+async function recuperar(){const e=$('em').value.trim();if(!e)return toast("Escreve o teu email");const r=await sb.auth.resetPasswordForEmail(e);toast(r.error?r.error.message:"Enviámos um email de recuperação")}
+async function sair(){if(sb)await sb.auth.signOut();else localStorage.removeItem('k3_me');me=null;ir('perfil')}
+async function denunciar(id){if(!need())return;try{await DB.add('reports',{listing_id:id,autor:me.id,motivo:"Denúncia de utilizador",estado:'aberta'});toast("Denúncia enviada. Obrigado!")}catch(e){toast("Erro: "+e.message)}}
+
+/* ===== MENSAGENS REAIS (precisam de Supabase) ===== */
+V.msg=async()=>{
+  if(!sb)return `<div class="card"><b class="t">💬 Mensagens</b><small>As conversas entre utilizadores só funcionam com o Supabase ligado (em modo demonstração não existe comunicação real entre telemóveis). Entretanto usa o botão WhatsApp nos anúncios.</small></div>`;
+  if(!me)return `<div class="card"><button onclick="ir('perfil')">Entrar para ver mensagens</button></div>`;
+  if(thread){const M=(await DB.list('messages',{listing_id:thread.l})).filter(m=>m.de===thread.u||m.para===thread.u).reverse();
+    return `<div class="card"><button class="sm gr" onclick="thread=null;render()">← Voltar</button><div style="margin:10px 0">${M.map(m=>`<div class="bub ${m.de===me.id?"me":""}">${esc(m.texto)}</div>`).join("")||"<small>Sem mensagens.</small>"}</div><input id="mt" placeholder="Escreve..."><button onclick="enviarMsg()">Enviar</button></div>`}
+  const M=await DB.list('messages'),T={};M.forEach(m=>{const u=m.de===me.id?m.para:m.de,k=m.listing_id+u;if(!T[k])T[k]={l:m.listing_id,u,t:m.texto}});
+  return `<div class="card"><b class="t">💬 Conversas</b></div>`+(Object.values(T).map(t=>`<div class="card" onclick="thread={l:'${t.l}',u:'${t.u}'};render()"><b>Conversa</b><br><small>${esc(t.t)}</small></div>`).join("")||`<div class="card"><small>Sem conversas. Toca em Mensagem num anúncio para começar.</small></div>`)}
+async function enviarMsg(){const t=$('mt').value.trim();if(!t)return;try{await DB.add('messages',{listing_id:thread.l,de:me.id,para:thread.u,texto:t});render()}catch(e){toast(e.message)}}
+async function msgIni(id){if(!need())return;if(!sb)return toast("Mensagens reais precisam do Supabase. Usa o WhatsApp.");const l=L.find(x=>x.id===id);if(l.owner===me.id)return;thread={l:id,u:l.owner};ir('msg')}
+
+/* ===== ADMINISTRAÇÃO ===== */
+async function admin(){
+  const Dp=await DB.list('disputes',{estado:'aberta'}),Ls=(await DB.list('listings')).slice(0,10);
+  const P=(await DB.list('payments',{estado:'declarado'})),Rp=(await DB.list('reports',{estado:'aberta'})),R=await DB.list('requests'),U=sb?(await DB.list('profiles',{verificado:false})):[];
+  const c=R.filter(r=>r.estado==='concluido');
+  abre(`<b class="t">🛠️ Painel Kamba</b><div class="status">${R.length} pedidos · ${c.length} concluídos · taxas ${kz(c.reduce((a,r)=>a+(r.taxa||0),0))}</div>
+  <b>Pagamentos por confirmar (${P.length})</b>${P.map(p=>`<div class="card" style="margin:6px 0"><small>Ref ${esc(p.referencia)}</small><br><b>${kz(p.valor)}</b><button class="g" onclick="confirmarPag('${p.id}','${p.request_id}')">✅ Recebi o dinheiro: confirmar</button></div>`).join("")||"<br><small>Nenhum.</small>"}
+  <br><b>Denúncias (${Rp.length})</b>${Rp.map(r=>`<div class="card" style="margin:6px 0"><small>${esc(r.motivo)}</small><div class="row"><button class="r" onclick="DB.set('listings','${r.listing_id}',{estado:'oculto'}).then(()=>DB.set('reports','${r.id}',{estado:'resolvida'})).then(admin)">Ocultar anúncio</button><button class="gr" onclick="DB.set('reports','${r.id}',{estado:'ignorada'}).then(admin)">Ignorar</button></div></div>`).join("")||"<br><small>Nenhuma.</small>"}
+  <br><b>Disputas (${Dp.length})</b>${Dp.map(d=>`<div class="card" style="margin:6px 0"><small>${esc(d.motivo)}</small><div class="row"><button class="g" onclick="DB.set('disputes','${d.id}',{estado:'resolvida'}).then(admin)">Resolvida</button><button class="r" onclick="DB.set('requests','${d.request_id}',{estado:'cancelado'}).then(()=>DB.set('disputes','${d.id}',{estado:'resolvida'})).then(admin)">Cancelar pedido</button></div></div>`).join("")||"<br><small>Nenhuma.</small>"}
+  <br><b>Anúncios recentes</b>${Ls.map(l=>`<div class="card" style="margin:6px 0"><b>${esc(l.titulo)}</b><div class="row"><button class="sm o" onclick="DB.set('listings','${l.id}',{destaque:${!l.destaque}}).then(admin)">${l.destaque?"Tirar destaque":"⭐ Destacar"}</button><button class="sm r" onclick="DB.set('listings','${l.id}',{estado:'oculto'}).then(admin)">Ocultar</button></div></div>`).join("")}
+  <br><b>Utilizadores por verificar (${U.length})</b>${U.slice(0,15).map(u=>`<div class="card" style="margin:6px 0"><b>${esc(u.nome)}</b> <small>${esc(u.telefone||"")}</small><button class="sm" onclick="DB.set('profiles','${u.id}',{verificado:true}).then(admin)">Verificar</button></div>`).join("")}`)}
+async function confirmarPag(pid,rid){try{await DB.set('payments',pid,{estado:'confirmado',confirmado_por:me.id});await DB.set('requests',rid,{estado:'pago'});toast("Pagamento confirmado");admin()}catch(e){toast("Erro: "+e.message)}}
+/* ===== FAVORITOS, NOTIFICAÇÕES, DISPUTAS, LOJAS, PARTILHA, PWA ===== */
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=$('inst');if(b)b.classList.remove('hidden')});
+function instalar(){if(dp){dp.prompt();dp=null}}
+async function carrega(t){
+  if(['inicio','exp','perfil'].includes(t)){try{L=await DB.list('listings',{estado:'ativo'})}catch(e){toast("Erro a carregar: "+e.message)}}
+  if(sb){try{
+    if(me){const f=await sb.from('favorites').select('listing_id');FAV=new Set((f.data||[]).map(x=>x.listing_id));const n=await sb.from('notifications').select('id',{count:'exact',head:true}).eq('lida',false);$('nb').textContent=n.count?" "+n.count:""}
+    const r=await sb.from('provider_ratings').select('*');RAT={};(r.data||[]).forEach(x=>RAT[x.prestador]=x)}catch(e){}}
+  else FAV=new Set(ls('k3_fav',[]));
+}
+async function fav(id){
+  if(sb){if(!need())return;try{if(FAV.has(id)){await sb.from('favorites').delete().eq('listing_id',id).eq('user_id',me.id);FAV.delete(id)}else{await sb.from('favorites').insert({user_id:me.id,listing_id:id});FAV.add(id)}}catch(e){return toast(e.message)}}
+  else{FAV.has(id)?FAV.delete(id):FAV.add(id);sv('k3_fav',[...FAV])}
+  render()}
+function partilhar(id){const l=L.find(x=>x.id===id);window.open("https://wa.me/?text="+encodeURIComponent(`${l.titulo} (${l.preco?kz(l.preco):"preço a combinar"}) em ${l.mun}, ${l.prov}. Vê no Kamba Job: ${location.href.split('#')[0]}`),"_blank")}
+async function notifs(){
+  if(!sb)return abre('<b class="t">🔔 Notificações</b><small>As notificações reais precisam do Supabase ligado.</small>');
+  if(!need())return;
+  const N=await DB.list('notifications');
+  abre(`<b class="t">🔔 Notificações</b>${N.slice(0,20).map(n=>`<div class="card" style="margin:6px 0;${n.lida?"opacity:.6":""}"><small>${new Date(n.created_at).toLocaleString('pt-PT')}</small><br>${esc(n.texto)}</div>`).join("")||"<small>Sem notificações.</small>"}`);
+  await sb.from('notifications').update({lida:true}).eq('user_id',me.id).eq('lida',false);$('nb').textContent=""}
+function disputa(rid){abre(`<b class="t">⚠️ Reclamar</b><textarea id="dm" rows="3" placeholder="O que correu mal?"></textarea><button class="r" onclick="enviaDisputa('${rid}')">Enviar reclamação</button>`)}
+async function enviaDisputa(rid){const m=$('dm').value.trim();if(!m)return toast("Descreve o problema");try{await DB.add('disputes',{request_id:rid,autor:me.id,motivo:m,estado:'aberta'});fecha();toast("Reclamação enviada. A equipa analisa antes de qualquer decisão.")}catch(e){toast("Erro: "+e.message)}}
+async function lojaForm(){
+  const b=(await DB.list('businesses',{owner:me.id}))[0]||{};
+  abre(`<b class="t">🏪 A minha loja</b><input id="bn" placeholder="Nome da loja" value="${esc(b.nome||"")}"><textarea id="bd" rows="3" placeholder="O que vendes ou fazes?">${esc(b.descricao||"")}</textarea><select id="bp">${opts(Object.keys(PROV))}</select><input id="bc" type="tel" placeholder="WhatsApp da loja" value="${esc(b.contacto||"")}"><button class="g" onclick="salvarLoja()">Guardar loja</button>`);
+  if(b.prov)$('bp').value=b.prov}
+async function salvarLoja(){
+  const o={nome:$('bn').value.trim(),descricao:$('bd').value.trim(),prov:$('bp').value,contacto:$('bc').value.replace(/\D/g,"")};
+  if(!o.nome||o.contacto.length<9)return toast("Nome da loja e WhatsApp");
+  try{const ex=(await DB.list('businesses',{owner:me.id}))[0];if(ex&&sb)await sb.from('businesses').update(o).eq('owner',me.id);else if(ex)await DB.set('businesses',ex.id,o);else await DB.add('businesses',{...o,owner:me.id});fecha();toast("Loja guardada ✅")}catch(e){toast("Erro: "+e.message)}}
+async function lojas(){
+  const B=await DB.list('businesses');
+  return `<div class="card"><b class="t">🏪 Lojas e negócios</b></div>`+(B.map(b=>`<div class="card"><b>${esc(b.nome)}</b> <small>· ${esc(b.prov||"")}</small><p style="margin:6px 0;font-size:14px">${esc(b.descricao||"")}</p><div class="row"><button onclick="F={k:'',q:'',p:'',o:'${b.owner}'};ir('exp')">Ver catálogo</button><button class="g" onclick="wa('244${String(b.contacto).slice(-9)}','Olá! Vi a vossa loja no Kamba Job.')">💬 WhatsApp</button></div></div>`).join("")||`<div class="card"><small>Ainda sem lojas. Cria a tua em Perfil.</small></div>`)}
+boot();
+</script>
+</body>
+</html>
+
