@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KAMBA JOB - Serviços, Compra e Venda em Angola</title>
+<title>KAMBA JOB 2.0 - Tudo o que precisas. Perto de ti.</title>
 <link rel="icon" type="image/jpeg" href="ICON.jpg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#111827">
+<script src="https://unpkg.com"></script>
 <style>
   :root {
     --bg: #f3f4f6;
@@ -27,25 +28,25 @@
     --border: #334155;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 115px; transition: 0.2s; }
-  header { background: linear-gradient(135deg, #111827, #1f2937); color: #fff; padding: 14px; text-align: center; border-bottom: 3px solid var(--accent); position: relative; }
-  header h1 { margin: 4px 0; font-size: 20px; color: var(--accent); letter-spacing: 0.5px; }
-  header p { margin: 0; font-size: 11px; opacity: 0.9; }
-  .theme-btn { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; padding: 0; }
-  .card { background: var(--card); margin: 12px; padding: 15px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--border); }
-  .card b.titulo { display: block; font-size: 15px; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; transition: 0.2s; }
+  header { background: linear-gradient(135deg, #111827, #1f2937); color: #fff; padding: 16px 14px; text-align: center; border-bottom: 3px solid var(--accent); position: relative; }
+  header h1 { margin: 6px 0 2px; font-size: 21px; color: var(--accent); letter-spacing: 0.5px; }
+  header p { margin: 0; font-size: 12px; opacity: 0.9; }
+  .theme-btn { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.12); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+  .card { background: var(--card); margin: 12px; padding: 15px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+  .card-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
   input, select, textarea { width: 100%; padding: 11px; margin: 6px 0; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--bg); color: var(--text); }
-  button { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 10px; background: #111827; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; }
+  button { width: 100%; padding: 12px; margin-top: 8px; border: none; border-radius: 10px; background: #111827; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
   button.green { background: var(--green); }
   button.gold { background: var(--accent); color: #111; }
   button.blue { background: var(--blue); }
   button.orange { background: #ea580c; }
-  button.grey { background: #6b7280; }
+  button.grey { background: #4b5563; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .garantia { background: rgba(22, 163, 74, 0.1); border-left: 4px solid var(--green); padding: 10px; margin-top: 12px; font-size: 12px; border-radius: 8px; }
   .lock { background: rgba(245, 158, 11, 0.15); border: 1px dashed var(--accent); padding: 12px; text-align: center; border-radius: 10px; margin-top: 10px; font-weight: bold; }
   .hidden { display: none; }
-  .tag { display: inline-block; background: rgba(107, 114, 128, 0.15); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; margin-right: 4px; margin-top: 4px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; background: rgba(107, 114, 128, 0.15); padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; margin-right: 4px; margin-top: 4px; }
   .tag.ouro { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
   .tag.empresa { background: #dbeafe; color: #1e40af; }
   .tag.sos { background: #fee2e2; color: #b91c1c; }
@@ -53,102 +54,91 @@
   .avatar { width: 42px; height: 42px; border-radius: 50%; background: #111827; color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; flex-shrink: 0; }
   .post-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
 
+  /* SUB-ABAS INTERNAS */
+  .subtabs { display: flex; gap: 6px; margin: 12px 12px 0; }
+  .subtabs button { margin: 0; padding: 9px; font-size: 12px; background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+  .subtabs button.active { background: var(--accent); color: #111; border-color: var(--accent); }
+
   /* TRACKING VISUAL AO VIVO */
   .tracker { display: flex; justify-content: space-between; position: relative; margin: 14px 0 6px; }
   .tracker::before { content: ""; position: absolute; top: 14px; left: 10%; right: 10%; height: 3px; background: var(--border); z-index: 1; }
   .step { position: relative; z-index: 2; text-align: center; flex: 1; }
-  .step-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--border); color: var(--muted); display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; font-size: 13px; font-weight: bold; }
+  .step-dot { width: 30px; height: 30px; border-radius: 50%; background: var(--border); color: var(--muted); display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; font-size: 12px; font-weight: bold; }
   .step.done .step-dot { background: var(--green); color: #fff; }
   .step.active .step-dot { background: var(--accent); color: #111; transform: scale(1.12); }
   .step-label { font-size: 10px; font-weight: 600; color: var(--muted); }
   .step.done .step-label, .step.active .step-label { color: var(--text); font-weight: bold; }
 
-  /* ESTRELAS DE AVALIAÇÃO */
+  /* ESTRELAS */
   .stars { display: flex; gap: 6px; justify-content: center; margin: 8px 0; font-size: 26px; cursor: pointer; }
   .stars span { color: #9ca3af; }
   .stars span.ativa { color: #f59e0b; }
 
-  /* MENU INFERIOR COMPLETO EM 2 FILAS */
-  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; border-top: 2px solid var(--accent); z-index: 999; gap: 4px; }
-  nav div { color: #9ca3af; text-align: center; font-size: 10px; cursor: pointer; padding: 3px 0; border-radius: 6px; }
-  nav div.active { color: var(--accent); font-weight: bold; background: rgba(245, 158, 11, 0.15); }
+  /* BARRA DE NAVEGAÇÃO COM ÍCONES REAIS */
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; display: flex; justify-content: space-around; align-items: center; padding: 8px 4px; border-top: 2px solid var(--accent); z-index: 999; }
+  nav div { color: #9ca3af; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; cursor: pointer; flex: 1; }
+  nav div.active { color: var(--accent); font-weight: bold; }
+  nav div.btn-plus { background: var(--accent); color: #111827; border-radius: 14px; padding: 6px 10px; margin-top: -14px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4); font-weight: bold; }
 </style>
 </head>
 <body>
 
 <header>
-  <button class="theme-btn" onclick="document.body.classList.toggle('dark')" title="Mudar Tema">🌓</button>
-  <img src="Logotipo1.jpg" alt="Kamba Job" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;"><br>
-  <h1>KAMBA JOB</h1>
-  <p>🇦🇴 21 Províncias · Multicaixa Express <b>925 879 688</b></p>
-  <button id="btnInstalar" class="gold hidden" style="max-width:210px;margin:6px auto 0;padding:6px 10px;font-size:11px;">📲 Instalar App Kamba Job</button>
+  <button class="theme-btn" onclick="alternarTema()" title="Alternar Tema">
+    <i data-lucide="moon" style="width:18px;height:18px;"></i>
+  </button>
+  <img src="Logotipo1.jpg" alt="Kamba Job" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;"><br>
+  <h1>KAMBA JOB 2.0</h1>
+  <p>Tudo o que precisas. Perto de ti. 🇦🇴</p>
+  <button id="btnInstalar" class="gold hidden" style="max-width:210px;margin:8px auto 0;padding:7px 12px;font-size:12px;">
+    <i data-lucide="download" style="width:15px;height:15px;"></i> Instalar App Kamba Job
+  </button>
 </header>
 
-<!-- ABA 1: PEDIR SERVIÇO -->
+<!-- 1. ABA INÍCIO -->
 <div id="aba-inicio">
   <div style="margin:12px 12px 0;">
-    <img src="logo2.jpg" alt="Kamba Job Angola" style="width:100%;max-height:155px;object-fit:cover;border-radius:12px;border:1px solid var(--border);">
+    <img src="logo2.jpg" alt="Kamba Job Angola" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;border:1px solid var(--border);">
   </div>
 
-  <!-- TRACKING AO VIVO -->
   <div id="trackingAoVivo"></div>
 
   <!-- PACOTES RÁPIDOS -->
   <div class="card">
-    <b class="titulo">⚡ Pacotes rápidos (1 Clique)</b>
-    <small style="color:var(--muted);">Toca num pacote para preencher o pedido. O valor é referência, podes alterar conforme a obra.</small>
-    <div class="grid-2" style="margin-top:8px;">
-      <button class="grey" style="text-align:left;padding:10px;font-size:12px;" onclick="pacoteRapido('4. Refrigeração e Ar Condicionado (AVAC)','Manutenção e limpeza de AC',20000)">❄️ Manutenção AC<br><small style="color:#fde68a;">20.000 Kz</small></button>
-      <button class="grey" style="text-align:left;padding:10px;font-size:12px;" onclick="pacoteRapido('2. Eletricidade Residencial e Predial','Reparação elétrica / tomadas / disjuntor',15000)">⚡ Eletricista SOS<br><small style="color:#fde68a;">15.000 Kz</small></button>
-      <button class="grey" style="text-align:left;padding:10px;font-size:12px;" onclick="pacoteRapido('1. Canalização e Hidráulica','Reparação de fuga de água / torneira',12000)">🚰 Canalizador<br><small style="color:#fde68a;">12.000 Kz</small></button>
-      <button class="grey" style="text-align:left;padding:10px;font-size:12px;" onclick="pacoteRapido('14. Estética, Manicure e Beleza ao Domicílio','Manicure e Pedicure ao domicílio',8000)">💅 Manicure Casa<br><small style="color:#fde68a;">8.000 Kz</small></button>
+    <div class="card-title"><i data-lucide="zap" style="width:18px;height:18px;color:#f59e0b;"></i> Serviços Rápidos (1 Clique)</div>
+    <div class="grid-2">
+      <button class="grey" style="flex-direction:column;align-items:flex-start;padding:10px;font-size:12px;" onclick="pacoteRapido('4. Refrigeração e Ar Condicionado (AVAC)','Manutenção e limpeza de AC',20000)">
+        <span style="display:flex;align-items:center;gap:5px;"><i data-lucide="snowflake" style="width:15px;height:15px;"></i> Manutenção AC</span>
+        <small style="color:#fde68a;">20.000 Kz</small>
+      </button>
+      <button class="grey" style="flex-direction:column;align-items:flex-start;padding:10px;font-size:12px;" onclick="pacoteRapido('2. Eletricidade Residencial e Predial','Reparação elétrica / disjuntor / tomadas',15000)">
+        <span style="display:flex;align-items:center;gap:5px;"><i data-lucide="plug-zap" style="width:15px;height:15px;"></i> Eletricista SOS</span>
+        <small style="color:#fde68a;">15.000 Kz</small>
+      </button>
+      <button class="grey" style="flex-direction:column;align-items:flex-start;padding:10px;font-size:12px;" onclick="pacoteRapido('1. Canalização e Hidráulica','Reparação de fuga de água / torneira',12000)">
+        <span style="display:flex;align-items:center;gap:5px;"><i data-lucide="droplets" style="width:15px;height:15px;"></i> Canalizador</span>
+        <small style="color:#fde68a;">12.000 Kz</small>
+      </button>
+      <button class="grey" style="flex-direction:column;align-items:flex-start;padding:10px;font-size:12px;" onclick="pacoteRapido('14. Estética, Manicure e Beleza ao Domicílio','Manicure e Pedicure ao domicílio',8000)">
+        <span style="display:flex;align-items:center;gap:5px;"><i data-lucide="sparkles" style="width:15px;height:15px;"></i> Beleza em Casa</span>
+        <small style="color:#fde68a;">8.000 Kz</small>
+      </button>
     </div>
   </div>
 
-  <!-- FORMULÁRIO PRINCIPAL -->
+  <!-- FORMULÁRIO PEDIR TÉCNICO -->
   <div class="card">
-    <b class="titulo">🔥 Pedir técnico ou serviço</b>
+    <div class="card-title"><i data-lucide="wrench" style="width:18px;height:18px;color:#16a34a;"></i> Pedir Técnico ou Serviço (21 Províncias)</div>
     <select id="provCliente" onchange="atualizarBairros('provCliente','bairroCliente')"></select>
     <select id="bairroCliente"></select>
     <input id="condCliente" placeholder="Centralidade / Condomínio / Ponto de referência">
     <select id="servicoCliente"></select>
     <select id="urgenciaCliente">
-      <option value="normal">🕒 Agendamento normal</option>
-      <option value="sos">🆘 Urgente hoje</option>
+      <option value="normal">Agendamento normal</option>
+      <option value="sos">URGENTE / Emergência hoje</option>
     </select>
     <textarea id="descTrabalho" rows="3" placeholder="Descreve o trabalho que precisas..."></textarea>
     <input id="valorCombinado" type="number" inputmode="numeric" min="1000" placeholder="Valor combinado ou orçamento (Kz)" oninput="atualizarPreco()">
     <p id="detalhePreco" style="font-size:12px;color:var(--green);font-weight:bold;"></p>
-    <small style="color:var(--muted);">O preço depende da obra: combina o orçamento com o técnico e escreve aqui o valor acordado. O dinheiro só é libertado quando confirmares que ficou bem feito.</small>
     <div class="grid-2">
-      <button onclick="pedirProximo()">🔍 Achar técnicos perto</button>
-      <button class="green" onclick="criarPedido()">✅ Criar pedido seguro</button>
-    </div>
-    <p id="resultadoBusca" style="margin-top:8px;font-weight:bold;font-size:13px;"></p>
-    <div class="garantia">
-      <b>🛡️ Garantia Kamba Job:</b> se ficar mal feito, outro técnico corrige ou devolvemos o dinheiro. Cobertura até 50.000 Kz por danos. <b>Só vale para trabalhos feitos dentro do app.</b>
-    </div>
-  </div>
-
-  <!-- PONTOS E PARTILHA -->
-  <div class="card">
-    <b class="titulo">🏆 Pontos Kamba</b>
-    <small>Cada trabalho concluído dá 10 pts. Com 50 pts a taxa do próximo pedido fica a metade. Técnicos com 100 pts ganham o selo Ouro e aparecem primeiro.</small>
-    <p id="meusPontos" style="font-weight:bold;font-size:13px;margin:8px 0;"></p>
-    <div class="grid-2">
-      <button class="blue" onclick="partilharApp()">📤 Partilhar app</button>
-      <button class="gold" onclick="mostrar('pagamento')">💳 Pagar / Tracking</button>
-    </div>
-  </div>
-</div>
-
-<!-- ABA 2: TÉCNICOS -->
-<div id="aba-tecnico" class="hidden">
-  <div class="card">
-    <b class="titulo">🧑‍🔧 Torna-te técnico verificado</b>
-    <input id="t-nome" placeholder="Nome completo">
-    <input id="t-tel" placeholder="WhatsApp ex: 925879688">
-    <select id="t-prov" onchange="atualizarBairros('t-prov','t-bairro')"></select>
-    <select id="t-bairro"></select>
-    <input id="t-cond" placeholder="Centralidade / Bairro onde atuas">
-    <select id="t-skill"></select>
+      <button onclick="pedirProximo()"><i data-lucide="search" style="width:16px;height:16px;"></i> Achar perto</button>
