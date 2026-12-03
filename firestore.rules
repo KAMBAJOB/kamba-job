@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+
+    // PRECISO / TENHO: qualquer pessoa lê; só utilizadores com sessão publicam (máx. 160 caracteres)
+    match /neighborhood_posts/{id} {
+      allow read: if true;
+      allow create: if signed()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['PRECISO', 'TENHO']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 160
+        && request.resource.data.expiresAt is timestamp;
+      allow delete: if signed() && resource.data.uid == request.auth.uid;
+    }
+
+    // Lojas: só o dono altera ou apaga
+    match /shops/{id} {
+      allow read: if true;
+      allow create: if signed() && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.products.size() <= 3;
+      allow update, delete: if signed() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Biscates: criados pela administração (consola Firebase). Utilizadores só reservam 1 vaga cada.
+    match /daily_gigs/{id} {
+      allow read: if true;
+      allow create, delete: if false;
+      allow update: if signed() && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && resource.data.vagas > 0
+        && !(request.auth.uid in resource.data.claimedBy)
+        && request.resource.data.vagas == resource.data.vagas - 1
+        && request.auth.uid in request.resource.data.claimedBy
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vagas', 'claimedBy']);
+    }
+
+    // Preço do Dia: cada envio soma 1 contribuição
+    match /daily_prices/{id} {
+      allow read: if true;
+      allow create: if signed() && request.resource.data.count == 1
+        && request.resource.data.avg > 0 && request.resource.data.avg < 10000000;
+      allow update: if signed() && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.avg > 0 && request.resource.data.avg < 10000000;
+    }
+
+    // Patrocinadores: só tu crias, na consola Firebase
+    match /sponsors/{id} { allow read: if true; allow write: if false; }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

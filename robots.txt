@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kambajob.github.io/sitemap.xml
