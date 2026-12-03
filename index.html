@@ -1,4 +1,3 @@
-
 <html lang="pt-AO"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kamba Job</title>
@@ -136,7 +135,7 @@ ${S.gigs.map((g,i)=>`<div class="card"><h3>${e(g.n)}</h3><div class="mut">📍 $
 function apply(i){const g=S.gigs[i];if(g.v<1||S.applied[i])return toast('Esta vaga já não está disponível');g.v--;S.applied[i]=1;render();toast('Vaga reservada para ti')}
 function precos(){return `<h2>Preço do Dia · ${e(S.bairro)}</h2><p class="s">Actualização diária às 6h, enviada por vendedores locais.</p>
 <div class="note">Estes valores são estimativas da comunidade, não preços oficiais.</div>${ad()}
-<div class="card"><table class="tb">${S.prices.map((p,i)=>`<tr><td><b>${e(p[0])}</b><div class="mut">Recolha às 06:00 · ${p[2]} contribuições</div></td><td class="pr" align="right">${p[1].toLocaleString('pt-PT')} Kz</td></tr>`).join('')}</table></div>
+<div class="card"><table class="tb">${S.prices.map((p,i)=>`<tr><td><b>${e(p[0])}</b><div class="mut">Recolha às 06:00 · ${p[2]} contribuições</div></td><td class="pr" align="right">${p[2]?p[1].toLocaleString('pt-PT')+' Kz':'—'}</td></tr>`).join('')}</table></div>
 <div class="card"><b>Sou vendedor: enviar um preço</b><div class="f" style="margin-top:8px"><select id="pi">${S.prices.map((p,i)=>`<option value="${i}">${e(p[0])}</option>`).join('')}</select><input id="pv" type="number" inputmode="numeric" placeholder="Preço em Kz"><button class="btn o" onclick="sendP()">Enviar preço</button></div></div>`}
 function sendP(){const v=+$('#pv').value,i=+$('#pi').value;if(!(v>0))return toast('Indica um preço válido');const p=S.prices[i];p[1]=Math.round((p[1]*p[2]+v)/(p[2]+1));p[2]++;render();toast('Obrigado pela contribuição')}
 const MAIS=[
@@ -160,4 +159,62 @@ if(S.tab==='mais'&&S.mf!=='todos'){const el=document.getElementById('m-'+S.mf);e
 $('#bairro').innerHTML=BAIRROS.map(b=>`<option>${b}</option>`).join('');
 $('#bairro').onchange=ev=>{S.bairro=ev.target.value;render()};
 render();
-</script></body></html>
+</script><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,query,where,orderBy,limit,onSnapshot,addDoc,doc,runTransaction,serverTimestamp,Timestamp,arrayUnion} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* 1) COLA AQUI A CONFIGURAÇÃO DO TEU PROJECTO FIREBASE (Definições do projecto > As tuas apps > Web) */
+const cfg={apiKey:"AIzaSyA2q2i7vz0XFKI8T3soQJJ8HIC5LXI_4r4",authDomain:"kambajob-dae41.firebaseapp.com",projectId:"kambajob-dae41",storageBucket:"kambajob-dae41.firebasestorage.app",messagingSenderId:"1032446369583",appId:"1:1032446369583:web:8c8e5d1ad9b8bfe04c0bda"};
+
+if(cfg.apiKey!=="COLE_AQUI") start();
+else console.info("Kamba Job: modo demonstração (Firebase não configurado)");
+
+async function start(){
+  const db=getFirestore(initializeApp(cfg)),auth=getAuth();
+  let uid;
+  try{uid=(await signInAnonymously(auth)).user.uid}catch(err){toast('Sem ligação ao servidor. A mostrar dados de exemplo.');return}
+  const NAMES=S.prices.map(p=>p[0]);
+  S.posts=[];S.shops=[];S.gigs=[];S.applied={};
+  const dayKey=()=>new Date(Date.now()-5*36e5).toISOString().slice(0,10); // dia Kamba começa às 6h (Luanda, UTC+1)
+  // refresca a vista sem apagar o que a pessoa está a escrever
+  const rr=()=>{const m={};document.querySelectorAll('#v input[id],#v textarea[id],#v select[id]').forEach(el=>m[el.id]=el.value);render();for(const k in m){const el=document.getElementById(k);if(el)el.value=m[k]}};
+
+  // PRECISO / TENHO (neighborhood_posts)
+  onSnapshot(query(collection(db,'neighborhood_posts'),where('expiresAt','>',Timestamp.now()),orderBy('expiresAt','desc'),limit(100)),s=>{
+    S.posts=s.docs.map(d=>{const x=d.data();return{t:x.type,x:x.text,b:x.bairro,e:x.expiresAt.toMillis(),a:x.uid===uid?'Tu':'Vizinho'}});rr()});
+  window.addPost=async()=>{const x=$('#px').value.trim();if(!x)return toast('Escreve a tua publicação primeiro');
+    const t=document.querySelector('#pt .on').dataset.t;
+    try{await addDoc(collection(db,'neighborhood_posts'),{type:t,text:x,bairro:S.bairro,uid,createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+864e5)});
+      $('#px').value='';toast('Publicado. Expira em 24 horas')}catch(err){toast('Não foi possível publicar')}};
+
+  // Lojas (shops)
+  onSnapshot(query(collection(db,'shops'),orderBy('createdAt','desc'),limit(100)),s=>{
+    S.shops=s.docs.map(d=>{const x=d.data();return{n:x.name,b:x.bairro,p:(x.products||[]).map(q=>[q.n,q.price])}});rr()});
+  window.addShop=async()=>{const n=$('#sn').value.trim(),p=[1,2,3].map(i=>({n:$('#pn'+i).value.trim(),price:$('#pp'+i).value.trim()+' Kz'})).filter(x=>x.n);
+    if(!n||p.length<1)return toast('Indica o nome e pelo menos um produto');
+    try{await addDoc(collection(db,'shops'),{name:n,bairro:S.bairro,ownerUid:uid,products:p,createdAt:serverTimestamp()});toast('Loja criada')}catch(err){toast('Não foi possível criar a loja')}};
+
+  // Biscates (daily_gigs): a vaga é atribuída numa transacção, por isso duas pessoas nunca ficam com a mesma
+  onSnapshot(query(collection(db,'daily_gigs'),where('day','==',dayKey()),limit(100)),s=>{
+    S.gigs=s.docs.map(d=>{const x=d.data();return{id:d.id,n:x.title,l:x.location,kz:x.pay,v:x.vagas,c:x.claimedBy||[]}});
+    S.applied={};S.gigs.forEach((g,i)=>{if(g.c.includes(uid))S.applied[i]=1});rr()});
+  window.apply=async i=>{const g=S.gigs[i];if(!g)return;const ref=doc(db,'daily_gigs',g.id);
+    try{await runTransaction(db,async t=>{const d=(await t.get(ref)).data();if(d.vagas<1||(d.claimedBy||[]).includes(uid))throw new Error('cheio');
+      t.update(ref,{vagas:d.vagas-1,claimedBy:arrayUnion(uid)})});toast('Vaga reservada para ti')}catch(err){toast('Esta vaga já não está disponível')}};
+
+  // Preço do Dia (daily_prices): uma média por dia, bairro e produto
+  let P={};
+  const applyPrices=()=>{S.prices=NAMES.map((n,i)=>{const d=P[S.bairro+'_'+i];return[n,d?d.avg:0,d?d.count:0]});rr()};
+  onSnapshot(query(collection(db,'daily_prices'),where('day','==',dayKey()),limit(500)),s=>{P={};s.docs.forEach(d=>{const x=d.data();P[x.bairro+'_'+x.idx]=x});applyPrices()});
+  document.getElementById('bairro').addEventListener('change',applyPrices);
+  window.sendP=async()=>{const v=+$('#pv').value,i=+$('#pi').value;if(!(v>0))return toast('Indica um preço válido');
+    const ref=doc(db,'daily_prices',dayKey()+'_'+S.bairro+'_'+i);
+    try{await runTransaction(db,async t=>{const s=await t.get(ref);
+      if(s.exists()){const d=s.data();t.update(ref,{avg:Math.round((d.avg*d.count+v)/(d.count+1)),count:d.count+1,updatedAt:serverTimestamp()})}
+      else t.set(ref,{day:dayKey(),bairro:S.bairro,idx:i,product:NAMES[i],avg:v,count:1,updatedAt:serverTimestamp()})});
+      $('#pv').value='';toast('Obrigado pela contribuição')}catch(err){toast('Não foi possível enviar o preço')}};
+  applyPrices();
+}
+</script>
+</body></html>
