@@ -224,7 +224,7 @@ render();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInAnonymously,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInAnonymously,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup,RecaptchaVerifier,signInWithPhoneNumber} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,query,where,orderBy,limit,onSnapshot,addDoc,doc,runTransaction,serverTimestamp,Timestamp,arrayUnion,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyA2q2i7vz0XFKI8T3soQJJ8HIC5LXI_4r4",authDomain:"kambajob-dae41.firebaseapp.com",projectId:"kambajob-dae41",storageBucket:"kambajob-dae41.firebasestorage.app",messagingSenderId:"1032446369583",appId:"1:1032446369583:web:8c8e5d1ad9b8bfe04c0bda"};
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
@@ -236,17 +236,29 @@ const mark=()=>{S.applied={};S.gigs.forEach((g,i)=>{if(g.c.includes(myUid()))S.a
 // ----- Login: escolha do utilizador -----
 const au=document.createElement('dialog');document.body.append(au);
 const em=c=>({'auth/invalid-credential':'E-mail ou palavra-passe errados','auth/email-already-in-use':'Este e-mail já tem conta','auth/weak-password':'Palavra-passe fraca (mínimo 6)','auth/invalid-email':'E-mail inválido'}[c.code]||'Não foi possível entrar');
-function openAuth(real,msg){return new Promise(res=>{au.innerHTML=`<h3 style="margin:0 0 6px">Entrar no Kamba Job</h3><p class="mut" style="margin:0 0 10px">${msg}</p><div class="f"><input id="am" type="email" placeholder="E-mail" autocomplete="email"><input id="ap" type="password" placeholder="Palavra-passe (mínimo 6)" autocomplete="current-password"><div class="row"><button class="btn" id="ai">Entrar</button><button class="btn o" id="ac">Criar conta</button></div><button class="btn g" id="ag">Entrar com Google</button><button class="btn g" id="af">Esqueci a palavra-passe</button>${real?'':'<button class="btn g" id="av">Continuar como visitante</button>'}<button class="btn g" id="ax">Cancelar</button></div>`;
+function openAuth(real,msg){return new Promise(res=>{au.innerHTML=`<h3 style="margin:0 0 6px">Entrar no Kamba Job</h3><p class="mut" style="margin:0 0 10px">${msg}</p><div class="f"><input id="am" type="email" placeholder="E-mail" autocomplete="email"><input id="ap" type="password" placeholder="Palavra-passe (mínimo 6)" autocomplete="current-password"><div class="row"><button class="btn" id="ai">Entrar</button><button class="btn o" id="ac">Criar conta</button></div><button class="btn o" id="aph">Entrar com telemóvel (SMS)</button><button class="btn g" id="ag">Entrar com Google</button><button class="btn g" id="af">Esqueci a palavra-passe</button>${real?'':'<button class="btn g" id="av">Continuar como visitante</button>'}<button class="btn g" id="ax">Cancelar</button></div>`;
 const ok=()=>{au.close();res(true)},tryFn=fn=>async()=>{try{await fn(auth,document.getElementById('am').value.trim(),document.getElementById('ap').value);ok()}catch(err){toast(em(err))}};
 document.getElementById('ai').onclick=tryFn(signInWithEmailAndPassword);document.getElementById('ac').onclick=tryFn(createUserWithEmailAndPassword);
+document.getElementById('aph').onclick=async()=>{au.close();res(await openPhone())};
 document.getElementById('ag').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());ok()}catch(err){if(err.code!=='auth/popup-closed-by-user')toast(err.code==='auth/operation-not-allowed'?'Activa o Google no Firebase':'Não foi possível entrar com Google')}};
 document.getElementById('af').onclick=async()=>{const m=document.getElementById('am').value.trim();if(!m)return toast('Escreve primeiro o teu e-mail');try{await sendPasswordResetEmail(auth,m);toast('Enviámos um e-mail para redefinir a palavra-passe')}catch(err){toast(em(err))}};
 if(!real)document.getElementById('av').onclick=async()=>{try{await signInAnonymously(auth);ok()}catch(err){toast('Não foi possível entrar')}};
 document.getElementById('ax').onclick=()=>{au.close();res(false)};au.showModal()})}
-const ensure=async real=>{const u=auth.currentUser;if(u&&(!real||!u.isAnonymous))return true;return openAuth(real,real?'Para esta acção precisas de uma conta com e-mail.':'Entra com e-mail ou continua como visitante.')};
+let rcv=null;
+function openPhone(msg){return new Promise(res=>{
+  au.innerHTML=`<h3 style="margin:0 0 6px">Entrar com telemóvel</h3><p class="mut" style="margin:0 0 10px">${msg||'Enviamos um código por SMS para confirmar o teu número.'}</p><div class="f"><input id="ph" type="tel" inputmode="numeric" placeholder="Número (9xx xxx xxx)" maxlength="13"><button class="btn o" id="ps">Enviar código SMS</button><input id="pcd" inputmode="numeric" placeholder="Código de 6 dígitos" maxlength="6" hidden><button class="btn" id="pk" hidden>Confirmar</button><div id="rc"></div><button class="btn g" id="px2">Cancelar</button></div>`;
+  let cf=null;const g=i=>document.getElementById(i);
+  g('ps').onclick=async()=>{const d=g('ph').value.replace(/\D/g,''),n=d.length===9?'+244'+d:'+'+d;if(d.length<9)return toast('Escreve o teu número com 9 dígitos');
+    try{if(rcv){try{rcv.clear()}catch(x){}}rcv=new RecaptchaVerifier(auth,'rc',{size:'invisible'});cf=await signInWithPhoneNumber(auth,n,rcv);toast('Código enviado por SMS');g('pcd').hidden=false;g('pk').hidden=false}
+    catch(err){toast(err.code==='auth/operation-not-allowed'||err.code==='auth/billing-not-enabled'?'Activa o login por telefone e a região Angola no Firebase':err.code==='auth/too-many-requests'?'Muitas tentativas. Tenta mais tarde':'Não foi possível enviar o SMS')}};
+  g('pk').onclick=async()=>{try{await cf.confirm(g('pcd').value.trim());au.close();res(true)}catch(err){toast('Código errado')}};
+  g('px2').onclick=()=>{au.close();res(false)};au.showModal()})}
+const ensure=async real=>{const u=auth.currentUser;
+  if(real==='phone'){if(u&&u.phoneNumber)return true;return openPhone('Para enviar preços confirmamos o teu número por SMS. Isto evita preços falsos.')}
+  if(u&&(!real||!u.isAnonymous))return true;return openAuth(real,real?'Para esta acção precisas de uma conta (e-mail, Google ou telemóvel).':'Entra com e-mail ou continua como visitante.')};
 const acc=document.getElementById('acc');
 let first=true;
-onAuthStateChanged(auth,u=>{acc.textContent=u&&!u.isAnonymous?'Sair':'Entrar';acc.title=u&&!u.isAnonymous?(u.email||''):'';mark();rr();
+onAuthStateChanged(auth,u=>{acc.textContent=u&&!u.isAnonymous?'Sair':'Entrar';acc.title=u&&!u.isAnonymous?(u.email||u.phoneNumber||''):'';mark();rr();
   if(first){first=false;let seen=0;try{seen=sessionStorage.getItem('kj_w')}catch(x){}
     if(!u&&!seen){try{sessionStorage.setItem('kj_w','1')}catch(x){}openAuth(false,'Entra para guardares as tuas publicações, lojas e biscates, ou continua como visitante.')}}});
 acc.onclick=()=>{const u=auth.currentUser;if(u&&!u.isAnonymous)signOut(auth).then(()=>toast('Sessão terminada'));else openAuth(false,'Entra com e-mail ou continua como visitante.')};
@@ -322,7 +334,7 @@ window.mais=()=>mais0()+(isAdm()?`<h2>Painel Admin</h2>
 <div class="card"><b>Denúncias (${S.reps.length})</b>${S.reps.map(r=>`<div class="pl"><span class="mut">${e(r.text||'(sem texto)')}</span><span class="row"><button class="btn g" onclick="admRep('${r.id}','${r.postId}',1)">Apagar publicação</button><button class="btn g" onclick="admRep('${r.id}','${r.postId}',0)">Arquivar</button></span></div>`).join('')||'<p class="mut">Nenhuma.</p>'}</div>`:'');
 // ----- Preços e táxi -----
 onSnapshot(query(collection(db,'daily_prices'),where('day','==',dayKey()),limit(800)),s=>{S.P={};s.docs.forEach(d=>{const x=d.data();S.P[x.bairro+'_'+x.k]=x});rr()});
-async function sendKey(bairro,k,label,v){if(!(v>0))return toast('Indica um preço válido');if(!await ensure(false))return;const ref=doc(db,'daily_prices',dayKey()+'_'+bairro+'_'+k);
+async function sendKey(bairro,k,label,v){if(!(v>0))return toast('Indica um preço válido');if(!await ensure('phone'))return;const ref=doc(db,'daily_prices',dayKey()+'_'+bairro+'_'+k);
   try{await runTransaction(db,async t=>{const s=await t.get(ref);if(s.exists()){const d=s.data();t.update(ref,{avg:Math.round((d.avg*d.count+v)/(d.count+1)),count:d.count+1,updatedAt:serverTimestamp()})}else t.set(ref,{day:dayKey(),bairro,k,product:label,avg:v,count:1,updatedAt:serverTimestamp()})});toast('Obrigado pela contribuição')}catch(err){toast('Não foi possível enviar o preço')}}
 window.sendP=()=>{const k=$('#pi').value;sendKey(S.bairro,k,ITEMS.find(i=>i[2]===k)[0],+$('#pv').value)};
 window.sendT=()=>{const o=S.to||TZ[0],d=S.td||TZ[1];sendKey('Luanda','taxi_'+slug(o)+'_'+slug(d),'Táxi '+o+' > '+d,+$('#tp').value)};
