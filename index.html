@@ -4,6 +4,9 @@
 <title>Kamba Job · Biscates, serviços e lojas do bairro em Angola</title>
 <meta name="description" content="Kamba Job: comunidade de biscates, serviços, lojas do bairro e preços do dia em Luanda, Benguela e Huíla, Angola. Publica o que precisas ou o que tens.">
 <meta property="og:title" content="Kamba Job · Comunidade de biscates em Angola"><meta property="og:description" content="Biscates do dia, lojas do bairro, preços locais e ajuda entre vizinhos."><meta property="og:type" content="website">
+<meta property="og:site_name" content="Kamba Job"><meta property="og:locale" content="pt_AO"><meta property="og:url" content="https://kambajob.github.io/">
+<meta property="og:image" content="https://kambajob.github.io/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Logótipo do Kamba Job">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kambajob.github.io/og-image.jpg">
 <meta name="theme-color" content="#2E0A5E"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -207,8 +210,8 @@ window.copyT=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copiado: '
 window.payOpen=(d,v)=>{const m=$('#pay');m.innerHTML=`<h3 style="margin:0 0 6px">${e(d)}</h3><p style="margin:0 0 8px">Valor: <b class="pr">${kz(v)}</b></p>${PAY.map(p=>`<div class="pl"><span><b>${p[0]}</b><br>${p[1]}</span><button class="btn g" onclick="copyT('${p[1]}')">Copiar</button></div>`).join('')}<p class="mut">Paga por um destes meios e envia o comprovativo pelo WhatsApp (925 879 688).</p><div class="row"><a class="btn o" target="_blank" rel="noopener" href="https://wa.me/244925879688?text=${encodeURIComponent('Kamba Job - comprovativo: '+d+' - '+kz(v))}">Enviar comprovativo</a><button class="btn g" onclick="$('#pay').close()">Fechar</button></div>`;m.showModal()};
 // Instalar no telemóvel (PWA) e clique no logótipo
 let dp;addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();dp=ev;$('#inst').hidden=false});
-if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))$('#inst').hidden=false;
-$('#inst').onclick=()=>{if(dp){dp.prompt();dp=null;$('#inst').hidden=true}else toast('No iPhone: Partilhar → Adicionar ao ecrã principal')};
+if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))$('#inst').hidden=false;
+$('#inst').onclick=()=>{if(dp){dp.prompt();dp=null;return}const m=$('#pay');m.innerHTML=`<h3 style="margin:0 0 6px">Instalar o Kamba Job</h3><p><b>Android (Chrome):</b> toca nos três pontos ⋮ no canto superior e escolhe <b>Instalar aplicação</b> ou <b>Adicionar ao ecrã principal</b>.</p><p><b>iPhone (Safari):</b> toca em Partilhar e escolhe <b>Adicionar ao ecrã principal</b>.</p><p class="mut">Se abriste o link dentro do WhatsApp ou Facebook, abre-o primeiro no Chrome ou no Safari.</p><button class="btn g" onclick="$('#pay').close()">Fechar</button>`;m.showModal()};
 addEventListener('appinstalled',()=>$('#inst').hidden=true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.querySelectorAll('header img,header b').forEach(x=>{x.style.cursor='pointer';x.onclick=()=>{S.mf='todos';go('hoje')}});
